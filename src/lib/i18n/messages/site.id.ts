@@ -75,50 +75,61 @@ export const siteId = {
 		}
 	},
 	landing: {
-		atsCheck: 'Sudah punya CV? Cek skor ATS-nya',
 		title: 'CV Maker — Buat CV gratis untuk lamaran pertamamu',
 		description:
 			'Buat CV ATS atau Creative dengan panduan untuk fresh graduate. Gratis, tanpa daftar, dan data tersimpan di perangkatmu.',
 		headline: 'Buat CV untuk lamaran pertamamu.',
-		intro: 'Gratis, tanpa daftar. Pilih CV ATS atau Creative, lalu isi dengan panduan.',
 		visitor: 'pengunjung',
 		visitors: 'pengunjung',
 		visitorCount: '{count} pengunjung',
 		visitorsCount: '{count} pengunjung',
 		online: 'sedang online',
 		onlineCount: '{count} sedang online',
-		mockupLabel: 'Contoh tampilan CV',
-		mockupName: 'Alya Putri',
-		mockupRole: 'Lulusan Sistem Informasi',
-		mockupContact: 'alya@example.com · 0812-3456-7890 · Malang',
-		mockupSummary: 'Ringkasan',
-		mockupSummaryText:
-			'Lulusan Sistem Informasi dengan pengalaman proyek analisis data. Menguasai SQL dan Microsoft Excel.',
-		mockupEducation: 'Pendidikan',
-		mockupUniversity: 'Universitas Contoh',
-		mockupDegree: 'S1 Sistem Informasi · 2024',
-		mockupExperience: 'Organisasi & proyek',
-		mockupProject: 'Dashboard penjualan UMKM',
-		mockupBullet: 'Menganalisis data penjualan 12 bulan dan menyusun laporan untuk pemilik usaha.',
-		mockupSkills: 'Keahlian',
-		mockupSkillText: 'SQL · Microsoft Excel · Analisis data',
-		howTitle: 'Cara kerja',
-		chooseTitle: 'Pilih jenis CV',
-		chooseCopy: 'Pilih ATS untuk portal rekrutmen, atau Creative untuk lamaran langsung.',
-		fillTitle: 'Isi dengan panduan',
-		fillCopy: 'Isi data diri, pendidikan, pengalaman, dan keahlian dengan bantuan tips dan contoh.',
-		reviewTitle: 'Tinjau CV',
-		reviewCopy: 'Periksa isi dan kontakmu di preview, lalu unduh PDF, Word, atau teks.',
-		typeTitle: 'ATS atau Creative',
-		atsTitle: 'CV ATS',
-		atsCopy:
-			'Satu kolom, tanpa foto, dan fokus pada teks. Cocok untuk portal rekrutmen yang memakai ATS.',
-		atsDetail:
-			'Struktur sederhana membantu sistem membaca CV, tetapi tidak menjamin lolos seleksi.',
-		creativeTitle: 'CV Creative',
-		creativeCopy: 'Untuk lamaran langsung atau portofolio, dengan foto opsional.',
-		creativeWarning: 'Kurang cocok untuk portal ATS',
-		creativeDetail: 'Pilih tiga desain Creative dan warna aksen di langkah tinjau.',
+		intro:
+			'Pilih template, isi dengan panduan langkah demi langkah, lalu unduh PDF atau Word. Gratis dan tanpa daftar akun.',
+		start: 'Mulai buat CV',
+		seeTemplates: 'Lihat template',
+		reassure: 'Tanpa akun. CV tersimpan di perangkatmu.',
+		haveCv: 'Sudah punya CV?',
+		uploadInline: 'Unggah untuk diedit',
+		or: 'atau',
+		atsInline: 'cek skor ATS-nya',
+		galleryTitle: 'Pilih template CV',
+		galleryIntro: 'Semua template gratis. Ganti kapan saja tanpa mengetik ulang.',
+		kindLabel: 'Jenis CV',
+		kindAts: 'CV ATS',
+		kindCreative: 'CV Creative',
+		kindAtsNote:
+			'Satu kolom tanpa foto, mudah dibaca sistem ATS di portal rekrutmen. Membantu sistem membaca CV, tetapi tidak menjamin lolos seleksi.',
+		kindCreativeNote:
+			'Dengan foto dan warna aksen, untuk lamaran langsung atau portofolio. Kurang cocok untuk portal ATS.',
+		useTemplate: 'Gunakan',
+		sampleNote: 'Contoh memakai data fiktif.',
+		previewLoading: 'Memuat contoh…',
+		previewError: 'Contoh belum bisa dimuat.',
+		tpl: {
+			'ats-klasik': { name: 'ATS Klasik', description: 'Susunan sederhana dengan kontak di atas.' },
+			'ats-modern': {
+				name: 'ATS Modern',
+				description: 'Ruang lega dan tanggal yang mudah dipindai.'
+			},
+			'ats-ringkas': {
+				name: 'ATS Ringkas',
+				description: 'Susunan padat agar isi lebih hemat halaman.'
+			},
+			'creative-sidebar': {
+				name: 'Creative Sidebar',
+				description: 'Kontak dan keahlian dalam panel samping.'
+			},
+			'creative-header': {
+				name: 'Creative Header',
+				description: 'Nama dan foto dalam band warna di atas.'
+			},
+			'creative-timeline': {
+				name: 'Creative Timeline',
+				description: 'Pengalaman dan pendidikan mengikuti garis waktu.'
+			}
+		},
 		privacyCopy:
 			'Data CV tersimpan di browser. Isi hanya dikirim ke penyedia AI jika kamu memilih Bantuan AI dan menyetujuinya.',
 		privacyLink: 'Baca kebijakan privasi',

@@ -1,5 +1,8 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
+	import { getTemplate } from '#lib/templates/registry.ts';
 	import { resolve } from '$app/paths';
 	import { cvRepo, incognito, storage } from '#lib/core/storage/index.ts';
 	import { account } from '#lib/core/account/session.svelte.ts';
@@ -73,6 +76,12 @@
 		};
 	});
 
+	// /buat?template=<id> (home page "Gunakan"): the CV type follows from the template.
+	onMount(() => {
+		const template = getTemplate(page.url.searchParams.get('template') ?? '');
+		if (template) void choose(template.kind, template.id);
+	});
+
 	/**
 	 * The account name for "Nama lengkap" (logged-in users only, never in incognito). Waits at most
 	 * 1.5 s for the server so creating a CV is never held up.
@@ -83,7 +92,8 @@
 		return account.user?.name.trim() ?? '';
 	}
 
-	async function choose(kind: CVKind) {
+	/** `templateId`: "Gunakan" on a home page template starts the CV with that template. */
+	async function choose(kind: CVKind, templateId?: string) {
 		if (creating) return;
 		creating = kind;
 		createError = false;
@@ -92,8 +102,14 @@
 				cvRepo.create({ kind, locale: i18n.locale }),
 				accountName()
 			]);
-			if (name) await cvRepo.save({ ...cv, personal: { ...cv.personal, fullName: name } });
-			await goto(resolve('/(app)/buat/[id]', { id: cv.id }));
+			if (name || templateId)
+				await cvRepo.save({
+					...cv,
+					...(templateId ? { templateId } : {}),
+					personal: name ? { ...cv.personal, fullName: name } : cv.personal
+				});
+			// Replace /buat?template=… so Back does not start a second CV.
+			await goto(resolve('/(app)/buat/[id]', { id: cv.id }), { replace: Boolean(templateId) });
 		} catch {
 			createError = true;
 		} finally {

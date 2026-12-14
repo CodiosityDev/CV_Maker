@@ -77,51 +77,64 @@ export const siteEn: SiteMessages = {
 		}
 	},
 	landing: {
-		atsCheck: 'Already have a CV? Check its ATS score',
 		title: 'CV Maker — Create a free CV for your first job application',
 		description:
 			'Build an ATS or Creative CV with guidance for fresh graduates. Free, no sign-up, and your data stays on your device.',
 		headline: 'Create a CV for your first job application.',
-		intro: 'Free, no sign-up. Choose an ATS or Creative CV, then follow the guidance.',
 		visitor: 'visitor',
 		visitors: 'visitors',
 		visitorCount: '{count} visitor',
 		visitorsCount: '{count} visitors',
 		online: 'online now',
 		onlineCount: '{count} online now',
-		mockupLabel: 'Example CV layout',
-		mockupName: 'Alya Putri',
-		mockupRole: 'Information Systems Graduate',
-		mockupContact: 'alya@example.com · 0812-3456-7890 · Malang',
-		mockupSummary: 'Summary',
-		mockupSummaryText:
-			'Information Systems graduate with data analysis project experience. Skilled in SQL and Microsoft Excel.',
-		mockupEducation: 'Education',
-		mockupUniversity: 'Example University',
-		mockupDegree: 'BSc Information Systems · 2024',
-		mockupExperience: 'Activities & projects',
-		mockupProject: 'Small business sales dashboard',
-		mockupBullet: 'Analysed 12 months of sales data and prepared a report for the business owner.',
-		mockupSkills: 'Skills',
-		mockupSkillText: 'SQL · Microsoft Excel · Data analysis',
-		howTitle: 'How it works',
-		chooseTitle: 'Choose your CV type',
-		chooseCopy: 'Choose ATS for recruitment portals, or Creative for direct applications.',
-		fillTitle: 'Follow the guidance',
-		fillCopy:
-			'Add your personal details, education, experience, and skills with tips and examples.',
-		reviewTitle: 'Review your CV',
-		reviewCopy:
-			'Check your content and contact details in the preview, then download PDF, Word, or text.',
-		typeTitle: 'ATS or Creative',
-		atsTitle: 'ATS CV',
-		atsCopy:
-			'One column, no photo, and a focus on text. Suited to recruitment portals that use an ATS.',
-		atsDetail: 'A simple structure helps systems read your CV, but does not guarantee selection.',
-		creativeTitle: 'Creative CV',
-		creativeCopy: 'For direct applications or portfolios, with an optional photo.',
-		creativeWarning: 'Less suited to ATS portals',
-		creativeDetail: 'Choose from three Creative designs and accent colors at the review step.',
+		intro:
+			'Pick a template, fill it in step by step with guidance, then download a PDF or Word file. Free, no account needed.',
+		start: 'Start your CV',
+		seeTemplates: 'See templates',
+		reassure: 'No account. Your CV stays on your device.',
+		haveCv: 'Already have a CV?',
+		uploadInline: 'Upload it to edit',
+		or: 'or',
+		atsInline: 'check its ATS score',
+		galleryTitle: 'Choose a CV template',
+		galleryIntro: 'Every template is free. Switch any time without retyping.',
+		kindLabel: 'CV type',
+		kindAts: 'ATS CV',
+		kindCreative: 'Creative CV',
+		kindAtsNote:
+			'One column, no photo, easy for ATS systems on job portals to read. It helps the system read your CV but does not guarantee you pass.',
+		kindCreativeNote:
+			'With a photo and an accent colour, for direct applications or a portfolio. Less suited to ATS portals.',
+		useTemplate: 'Use',
+		sampleNote: 'Examples use made-up data.',
+		previewLoading: 'Loading the example…',
+		previewError: 'The example could not be loaded.',
+		tpl: {
+			'ats-klasik': {
+				name: 'ATS Classic',
+				description: 'A simple layout with contact details at the top.'
+			},
+			'ats-modern': {
+				name: 'ATS Modern',
+				description: 'Generous spacing and easily scanned dates.'
+			},
+			'ats-ringkas': {
+				name: 'ATS Compact',
+				description: 'A compact layout that uses fewer pages.'
+			},
+			'creative-sidebar': {
+				name: 'Creative Sidebar',
+				description: 'Contact details and skills in a side panel.'
+			},
+			'creative-header': {
+				name: 'Creative Header',
+				description: 'Your name and photo in a colored top band.'
+			},
+			'creative-timeline': {
+				name: 'Creative Timeline',
+				description: 'Experience and education along a timeline.'
+			}
+		},
 		privacyCopy:
 			'Your CV is stored in your browser. Content is only sent to an AI provider if you choose AI assistance and agree.',
 		privacyLink: 'Read the privacy policy',

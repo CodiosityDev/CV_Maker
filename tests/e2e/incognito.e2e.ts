@@ -235,8 +235,8 @@ test('edits move the deadline and idle expiry refreshes an already open dashboar
 	await expect(saved(page)).toHaveText('Tersimpan di tab ini');
 	await expect(deadline).not.toHaveText(originalDeadline);
 
-	const menu = page.locator('.app-menu');
-	await menu.locator('summary').click();
+	const menu = page.locator('.nav-menu');
+	await menu.locator('.menu-toggle').click();
 	await menu.getByRole('link', { name: 'CV Saya', exact: true }).click();
 	await expect(page).toHaveURL(/\/cv$/);
 	await expect(cards(page)).toHaveCount(1);
@@ -267,8 +267,8 @@ test('idle expiry removes the CV and PDF action from an already open print page'
 	await createPersonal(page, 'CV Rahasia Warnet');
 	await page.getByLabel(/^Nama lengkap\b/).fill(secretName);
 	await expect(saved(page)).toHaveText('Tersimpan di tab ini');
-	const menu = page.locator('.app-menu');
-	await menu.locator('summary').click();
+	const menu = page.locator('.nav-menu');
+	await menu.locator('.menu-toggle').click();
 	await menu.getByRole('link', { name: 'CV Saya', exact: true }).click();
 	await expect(cards(page)).toHaveCount(1);
 	await cards(page).getByRole('button', { name: 'Unduh', exact: true }).click();
@@ -416,12 +416,12 @@ test('the incognito header control stays in one accessible row in both states an
 				const header = button.closest('.app-header')!;
 				const brand = header.querySelector('.brand')!;
 				const languages = header.querySelector('.language-switcher')!;
-				const menu = header.querySelector('.app-menu')!;
+				const menu = header.querySelector('.nav-menu')!;
 				const elements = [brand, languages, button, menu];
 				const controls = [
 					...languages.querySelectorAll('button'),
 					button,
-					menu.querySelector('summary')!
+					menu.querySelector('.menu-toggle')!
 				];
 				return {
 					viewport: innerWidth,

@@ -145,7 +145,7 @@ test('a visitor registers with email and lands on "CV Saya" signed in', async ({
 	await page.getByLabel(/^Kata sandi/).fill('rahasia-panjang-1');
 	await page.getByRole('button', { name: 'Buat akun', exact: true }).click();
 	await expect(page).toHaveURL(/\/cv$/);
-	await page.locator('details.app-menu summary').click();
+	await page.locator('.app-header .nav-menu .menu-toggle').click();
 	await expect(page.getByRole('link', { name: 'Akun', exact: true })).toHaveAttribute(
 		'href',
 		'/akun'

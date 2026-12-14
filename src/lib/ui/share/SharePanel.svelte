@@ -12,6 +12,7 @@
 	import {
 		DEFAULT_SHARE_SETTINGS,
 		isValidCustomSlug,
+		MAX_SHARED_CVS,
 		SHARE_LIMITS,
 		shareUrl,
 		type ShareAccess,
@@ -45,6 +46,9 @@
 
 	let info = $state<ShareInfo>();
 	let loadingInfo = $state(true);
+	/** CVs this account shares (owner: at most MAX_SHARED_CVS, every access level counts). */
+	let sharedCount = $state<number>();
+	const limitFull = $derived(!info && sharedCount !== undefined && sharedCount >= MAX_SHARED_CVS);
 	let access = $state<ShareAccess>('link');
 	let discoverable = $state(false);
 	let settings = $state<ShareSettings>({ ...DEFAULT_SHARE_SETTINGS });
@@ -90,6 +94,7 @@
 
 	function apply(next: ShareInfo) {
 		info = next;
+		sharedCount = shareSync.count();
 		access = next.access;
 		discoverable = next.discoverable;
 		settings = { ...next.settings };
@@ -105,6 +110,7 @@
 			await account.load();
 			if (account.user?.verified && !incognito.active) {
 				await shareSync.load(true);
+				sharedCount = shareSync.count();
 				const existing = shareSync.info(cv.id);
 				if (existing) apply(existing);
 			}
@@ -189,6 +195,7 @@
 				if (!result.ok) return fail(result.error);
 				shareSync.forget(cv.id);
 				info = undefined;
+				sharedCount = shareSync.count();
 				access = 'link';
 				slug = '';
 				expiry = 'never';
@@ -238,6 +245,13 @@
 				void save();
 			}}
 		>
+			{#if sharedCount !== undefined}
+				<p class="notice limit" class:full={limitFull} data-testid="share-limit">
+					{limitFull
+						? t('share.limitFull', { max: MAX_SHARED_CVS })
+						: t('share.limitInfo', { max: MAX_SHARED_CVS, used: sharedCount })}
+				</p>
+			{/if}
 			<fieldset class="access">
 				<legend>{t('share.accessLabel')}</legend>
 				{#each accessOptions as option (option.value)}
@@ -483,6 +497,13 @@
 		background: var(--color-brand-50);
 		font-size: 0.875rem;
 		line-height: 1.6;
+	}
+	.limit {
+		margin-bottom: 16px;
+	}
+	.limit.full {
+		background: var(--color-coral-50);
+		color: var(--color-danger);
 	}
 	.error {
 		color: var(--color-danger);

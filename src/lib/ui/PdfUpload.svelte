@@ -8,14 +8,13 @@
 
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { goto } from '$app/navigation';
-	import { resolve } from '$app/paths';
+	import { SCAN_ACCEPT } from '#lib/core/scan/types.ts';
 	import { i18n, t } from '#lib/i18n/index.svelte.ts';
-	import { toast } from '#lib/ui/toast.svelte.ts';
+	import { uploadCvFile } from '#lib/ui/cv-upload.ts';
 
 	/**
-	 * "Unggah PDF untuk diedit": a PDF downloaded from CV Maker carries its CV data, so uploading it
-	 * adds the CV to this browser and opens the editor. Other PDFs are refused with a hint. The PDF
+	 * "Unggah CV untuk diedit": any CV file (PDF, DOCX, TXT). A PDF from CV Maker comes back exactly
+	 * as it was; other files become a new ATS CV to check in the editor (cv-upload.ts). The reading
 	 * code loads only when a file is chosen (nothing extra on the landing page).
 	 *
 	 * variant 'button' = secondary button (CV Saya), 'link' = text link (home, Buat CV).
@@ -42,25 +41,7 @@
 		if (!file || busy) return;
 		busy = true;
 		try {
-			const { importCvPdf } = await import('#lib/core/pdf/import.ts');
-			const result = await importCvPdf(file);
-			if (!mounted) return;
-			if (!result.ok) {
-				toast.error(
-					t(
-						result.reason === 'not-cvmaker'
-							? 'pdfUpload.notOurs'
-							: result.reason === 'too-large'
-								? 'pdfUpload.tooLarge'
-								: 'pdfUpload.failed'
-					)
-				);
-				return;
-			}
-			toast.success(t('pdfUpload.done'));
-			await goto(resolve('/(app)/cv/[id]/edit', { id: result.id }));
-		} catch {
-			if (mounted) toast.error(t('pdfUpload.failed'));
+			await uploadCvFile(file, () => mounted);
 		} finally {
 			busy = false;
 		}
@@ -91,7 +72,7 @@
 		bind:this={input}
 		class="file"
 		type="file"
-		accept="application/pdf,.pdf"
+		accept={SCAN_ACCEPT}
 		tabindex="-1"
 		aria-hidden="true"
 		data-testid="upload-pdf-input"

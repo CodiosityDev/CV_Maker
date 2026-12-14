@@ -260,7 +260,7 @@ async function createCv(page: Page, incognito = false, rich = false, complete = 
 }
 
 async function appMenu(page: Page) {
-	await page.locator('.app-header .app-menu > summary').click();
+	await page.locator('.app-header .nav-menu .menu-toggle').click();
 }
 
 async function newLetter(

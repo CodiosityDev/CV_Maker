@@ -18,9 +18,17 @@
 	import { resolveTemplate } from '#lib/templates/registry.ts';
 	import TemplateThumbnail from '#lib/ui/TemplateThumbnail.svelte';
 
-	/** Home page "Continue your CV" strip. Loaded lazily by the landing page only when CVs exist. */
+	/**
+	 * Home page "Continue your CV" strip. Loaded lazily by the landing page only when CVs exist.
+	 * `showing` (bindable): true while it shows CVs — the landing then replaces its welcome block with
+	 * this strip, whose heading becomes the page's h1 (returning visitors get their work first).
+	 */
+	let { showing = $bindable(false) }: { showing?: boolean } = $props();
 	let items = $state.raw<RecentCv[]>([]);
 	let hidden = $state(false);
+	$effect(() => {
+		showing = !hidden && items.length > 0;
+	});
 	let now = $state(Date.now());
 	let showButton = $state<HTMLButtonElement>();
 	let heading = $state<HTMLHeadingElement>();
@@ -134,7 +142,7 @@
 	<section class="recent" aria-labelledby="recent-title" data-testid="home-recent">
 		<div class="site-container">
 			<div class="recent-heading">
-				<h2 id="recent-title" tabindex="-1" bind:this={heading}>{t('homeRecent.title')}</h2>
+				<h1 id="recent-title" tabindex="-1" bind:this={heading}>{t('homeRecent.title')}</h1>
 				<a class="view-all" href={resolve('/(app)/cv')}>{t('homeRecent.viewAll')}</a>
 			</div>
 			<ul class="grid">
@@ -234,8 +242,8 @@
 		justify-content: space-between;
 		gap: 8px 16px;
 	}
-	h2 {
-		font-size: clamp(22px, 2.6vw, 26px);
+	h1 {
+		font-size: clamp(28px, 3.4vw, 36px);
 		font-weight: 650;
 	}
 	.view-all {
@@ -311,10 +319,10 @@
 	.card:hover .card-link {
 		text-decoration: underline;
 	}
-	h2:focus {
+	h1:focus {
 		outline: none;
 	}
-	h2:focus-visible {
+	h1:focus-visible {
 		outline: 3px solid var(--color-focus);
 		outline-offset: 4px;
 	}

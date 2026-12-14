@@ -28,16 +28,19 @@ export const homeEn: HomeMessages = {
 	adFrame: {
 		title: 'Advertisement'
 	},
-	/** "Unggah PDF untuk diedit" (ui/PdfUpload.svelte: home page, Buat CV, CV Saya). */
+	/** "Unggah CV untuk diedit" (ui/PdfUpload.svelte, ui/cv-upload.ts: home, Buat CV, CV Saya, menu). */
 	pdfUpload: {
-		button: 'Upload PDF to edit',
-		hint: 'Only PDFs downloaded from CV Maker can be edited again.',
-		busy: 'Reading the PDF…',
+		button: 'Upload a CV to edit',
+		hint: 'PDF, Word (DOCX), or TXT from anywhere. The file is read on your device and sent nowhere.',
+		busy: 'Reading the CV…',
 		done: 'The CV from your PDF was added. You can edit it now.',
-		notOurs:
-			'This PDF was not downloaded from CV Maker, so it cannot be edited here. For other CVs, use ATS Check → Convert to an ATS CV.',
-		tooLarge: 'The PDF file is too large (20 MB at most).',
-		failed: 'The PDF could not be read. Please try again.',
-		cta: 'Have a PDF from CV Maker? Upload it to edit'
+		converted: 'Your CV is now in CV Maker. Check every section before you use it.',
+		unsupported: 'This format cannot be read yet. Use PDF, DOCX, or TXT.',
+		noText:
+			'There is no readable text. If this is a scan or a photo, upload the original PDF or the Word file.',
+		protected: 'This file is password protected. Unlock it first, then upload it again.',
+		tooLarge: 'The file is too large. PDFs from CV Maker can be up to 20 MB, other files 5 MB.',
+		failed: 'The file could not be read. Please try again.',
+		cta: 'Have your CV as a PDF or Word file? Upload it to edit'
 	}
 };

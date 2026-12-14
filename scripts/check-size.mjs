@@ -13,7 +13,9 @@ const BUDGETS = {
 	// the landing loads (here /admin); features themselves stay lazy. Keep new code off the landing.
 	// 61 → 62 KB on 2026-11-22: the header's "Masuk"/"Keluar" button (owner request); its account
 	// code and the PDF upload link still load lazily.
-	'index.html': 62,
+	// 62 → 64 KB on 2026-12-14: the grouped header menu with icons and short hints (owner request);
+	// the CV upload in it, the PDF reader and the converter still load only after a file is chosen.
+	'index.html': 64,
 	'200.html': 150 // SPA shell for app routes (route chunks are lazy and checked separately later)
 };
 

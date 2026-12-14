@@ -48,7 +48,8 @@ export interface PdfResult {
 /** Lays the CV out off screen and turns it into a PDF file. */
 export async function createCvPdf(
 	cv: CVDocument,
-	options: { embedData?: boolean } = {}
+	/** `protect`: "Kunci PDF" — no editing in other apps, plus a hidden watermark (default on). */
+	options: { embedData?: boolean; protect?: boolean } = {}
 ): Promise<PdfResult> {
 	const meta = resolveTemplate(cv.templateId, cv.kind);
 	const Template = (await meta.load()).default;
@@ -108,6 +109,7 @@ export async function createCvPdf(
 			fonts,
 			data,
 			lang: cv.locale,
+			protect: options.protect !== false,
 			info: {
 				title: [cv.personal.fullName, cv.targetRole].filter(Boolean).join(' – ') || cv.title,
 				author: cv.personal.fullName || undefined,

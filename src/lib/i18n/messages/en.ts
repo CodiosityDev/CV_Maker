@@ -41,7 +41,18 @@ export const en: BaseMessages = {
 		account: 'Account',
 		signOut: 'Sign out',
 		signedOut: 'You are signed out.',
-		signOutError: 'Could not sign out. Check your connection and try again.'
+		signOutError: 'Could not sign out. Check your connection and try again.',
+		upload: 'Upload a CV to edit',
+		createHint: 'Start a new CV with guidance',
+		myCvsHint: 'CVs saved on this device',
+		uploadHint: 'PDF, Word, or TXT from anywhere',
+		letterHint: 'A formal letter from your CV',
+		atsCheckHint: 'Score your CV for ATS systems',
+		accountHint: 'Shared CVs and Google Drive backup',
+		signInHint: 'Optional: share CVs and back up',
+		groupTools: 'CV tools',
+		groupHelp: 'Info',
+		groupOther: 'Other sites'
 	},
 	footer: {
 		madeBy: 'Made by',

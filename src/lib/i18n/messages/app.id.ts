@@ -793,6 +793,9 @@ export const appId = {
 			'PDF langsung disimpan ke folder pilihanmu (tanpa menu cetak). Teksnya tetap terbaca ATS, dan file ini bisa diunggah lagi di CV Saya untuk diedit.',
 		printFallback:
 			'CV ini memakai huruf di luar alfabet Latin, jadi PDF dibuat lewat menu cetak browser agar semua huruf tampil. PDF dari menu cetak tidak bisa diunggah ulang untuk diedit.',
+		lock: 'Kunci PDF agar tidak bisa diedit di aplikasi lain',
+		lockHint:
+			'Tetap bisa dibuka, dicetak, dan dibaca ATS. Edit di Acrobat, Word, dan editor PDF lain ditolak; kalau tetap dipaksa, bisa muncul tanda air “CV MAKER”. Kamu tetap bisa mengeditnya di sini.',
 		guideTitle: 'Cara menyimpan sebagai PDF',
 		android: 'Android · Chrome',
 		androidGuide:
@@ -972,6 +975,10 @@ export const appId = {
 		unavailable: 'Fitur berbagi belum tersedia.',
 		signInPrompt: 'Masuk untuk membagikan CV lewat link, seperti berbagi di Google Drive.',
 		signIn: 'Masuk untuk membagikan',
+		limitInfo:
+			'Satu akun bisa membagikan maksimal {max} CV (Pribadi, link, dan Publik sama-sama dihitung). Terpakai {used} dari {max}.',
+		limitFull:
+			'Kamu sudah membagikan {max} CV, batas maksimal. Untuk membagikan CV ini, buka Bagikan di salah satu CV lain lalu pilih Hapus dari server.',
 		accessLabel: 'Siapa yang bisa melihat',
 		accessPrivate: 'Pribadi',
 		accessPrivateHint: 'Hanya kamu. Link tidak bisa dibuka orang lain.',

@@ -94,7 +94,7 @@ test('app header fits one row and its menu supports keyboard Escape and outside 
 	page
 }) => {
 	await page.goto('/buat');
-	const menu = page.locator('.app-menu > summary');
+	const menu = page.locator('.app-header .nav-menu .menu-toggle');
 	await expect(menu).toBeVisible();
 	await page.evaluate(async () => {
 		await document.fonts.ready;
@@ -102,7 +102,7 @@ test('app header fits one row and its menu supports keyboard Escape and outside 
 	for (const width of [320, 360, 768, 1280]) {
 		await page.setViewportSize({ width, height: 780 });
 		const centers = await page
-			.locator('.app-header .brand, .app-header .language-switcher, .app-header .app-menu')
+			.locator('.app-header .brand, .app-header .language-switcher, .app-header .nav-menu')
 			.evaluateAll((elements) =>
 				elements.map((element) => {
 					const rect = element.getBoundingClientRect();
@@ -116,7 +116,7 @@ test('app header fits one row and its menu supports keyboard Escape and outside 
 	await menu.press('Enter');
 	await expect(menu).toHaveAttribute('aria-expanded', 'true');
 	await page.keyboard.press('Tab');
-	await expect(page.locator('.app-header nav a').first()).toBeFocused();
+	await expect(page.locator('.app-header nav a').filter({ visible: true }).first()).toBeFocused();
 	await page.keyboard.press('Escape');
 	await expect(menu).toBeFocused();
 	await expect(menu).toHaveAttribute('aria-expanded', 'false');

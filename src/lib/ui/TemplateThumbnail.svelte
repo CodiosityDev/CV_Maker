@@ -9,13 +9,16 @@
 		meta,
 		model,
 		loadingLabel,
-		errorLabel
+		errorLabel,
+		eager = false
 	}: {
 		meta: TemplateMeta;
 		model: RenderModel;
 		/** Override for pages without the `app` i18n namespace (e.g. the home page). */
 		loadingLabel?: string;
 		errorLabel?: string;
+		/** Render now instead of when scrolled into view (the caller already spreads the work). */
+		eager?: boolean;
 	} = $props();
 	let frame = $state<HTMLDivElement>();
 	let visible = $state(false);
@@ -37,6 +40,13 @@
 			request = requestAnimationFrame(measure);
 		});
 		resize.observe(target);
+		if (eager) {
+			visible = true;
+			return () => {
+				resize.disconnect();
+				if (request !== undefined) cancelAnimationFrame(request);
+			};
+		}
 		const intersection = new IntersectionObserver((entries) => {
 			if (entries.some((entry) => entry.isIntersecting)) {
 				visible = true;

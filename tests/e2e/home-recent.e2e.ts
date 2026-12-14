@@ -32,7 +32,7 @@ test('returning visitor sees their CV as a paper preview and can hide it', async
 	await page.goto('/');
 
 	const strip = page.getByTestId('home-recent');
-	await expect(strip.getByRole('heading', { name: 'Lanjutkan CV-mu', level: 2 })).toBeVisible();
+	await expect(strip.getByRole('heading', { name: 'Lanjutkan CV-mu', level: 1 })).toBeVisible();
 	await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
 	const card = strip.getByTestId('home-recent-card');
 	await expect(card).toHaveCount(1);
@@ -85,10 +85,10 @@ test('the strip follows the UI language', async ({ page }) => {
 	await page.goto('/');
 	await expect(page.getByTestId('home-recent')).toBeVisible();
 	await page.getByRole('button', { name: 'English', exact: true }).click();
-	await expect(page.getByRole('heading', { name: 'Continue your CV', level: 2 })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Continue your CV', level: 1 })).toBeVisible();
 	await expect(page.getByText('Not finished', { exact: true })).toBeVisible();
 	await page.reload();
-	await expect(page.getByRole('heading', { name: 'Continue your CV', level: 2 })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Continue your CV', level: 1 })).toBeVisible();
 });
 
 test('a CV can be deleted from the home page after confirming', async ({ page }, testInfo) => {

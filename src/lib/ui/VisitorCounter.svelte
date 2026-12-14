@@ -192,8 +192,10 @@
 			transform: scale(2.6);
 		}
 	}
+	/* Start-aligned inside its reserved width, also under a centred parent: digits never move. */
 	strong {
 		flex-shrink: 0;
+		text-align: start;
 		color: var(--color-text);
 		font-weight: 650;
 		font-variant-numeric: tabular-nums;

@@ -12,24 +12,23 @@ test('phone menu opens, closes with Escape, and closes after navigation', async 
 	await menu.click();
 	await expect(menu).toHaveAttribute('aria-expanded', 'true');
 	await expect(navigation).toBeVisible();
-	// One dropdown for every width (owner): the same items as the app menu, plus sign-in.
-	await expect(navigation.getByRole('link')).toHaveCount(10);
+	// One grouped dropdown for every width (owner): nothing that the header already shows ("Buat CV"
+	// button, logo = home); "Masuk" only while the header button is hidden (narrow screens).
 	expect(
 		await navigation
 			.getByRole('link')
 			.evaluateAll((links) => links.map((link) => link.getAttribute('href')))
 	).toEqual([
-		'/buat',
-		'/cv',
 		'/masuk',
+		'/cv',
 		'/surat',
 		'/cek-ats',
-		'/',
 		'/faq',
 		'/tentang',
 		'https://respawnsociety.web.id',
 		'https://codiosity.com'
 	]);
+	await expect(navigation.getByRole('button', { name: /Unggah CV untuk diedit/ })).toBeVisible();
 	await expect(navigation.getByRole('link', { name: 'Masuk', exact: true })).toBeVisible();
 	await expect(
 		navigation.getByRole('link', { name: 'Surat Lamaran', exact: true })
@@ -53,12 +52,13 @@ test('site navigation marks only the current page and links to existing routes',
 		const menu = page.getByRole('button', { name: 'Menu', exact: true });
 		if (await menu.isVisible()) await menu.click();
 		const active = page.locator('header nav a[aria-current="page"]');
-		await expect(active).toHaveCount(1);
-		await expect(active).toHaveAttribute('href', path);
+		// Home has no menu item (the logo goes home).
+		await expect(active).toHaveCount(path === '/' ? 0 : 1);
+		if (path !== '/') await expect(active).toHaveAttribute('href', path);
 	}
 	await page.goto('/buat');
-	await page.locator('.app-menu > summary').click();
-	await expect(page.locator('header nav a[href="/"]')).toBeVisible();
+	await page.locator('.app-header .nav-menu .menu-toggle').click();
+	await expect(page.locator('header nav a[href="/buat"]')).toBeVisible();
 	await expect(page.locator('header nav a[href="/faq"]')).toBeVisible();
 	const myCvs = page.locator('header nav a[href="/cv"]');
 	await expect(myCvs).toBeVisible();

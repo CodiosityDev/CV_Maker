@@ -18,7 +18,7 @@ test('the all-time count uses ID and EN formatting without moving the landing co
 	await page.goto('/');
 	await expect.poll(() => methods.length).toBe(1);
 	await page.evaluate(() => document.fonts.ready);
-	const before = await page.locator('.how-section').boundingBox();
+	const before = await page.locator('#template').boundingBox();
 	await expect(page.getByTestId('visitor-count-slot')).toBeEmpty();
 	await page.evaluate(() => {
 		const shifts: number[] = [];
@@ -37,7 +37,7 @@ test('the all-time count uses ID and EN formatting without moving the landing co
 	await expect(counter.locator('strong')).toHaveText('1.234');
 	await expect(counter.locator('.visitor-value')).toHaveAttribute('aria-hidden', 'true');
 	await expect(counter).toHaveAttribute('aria-live', 'off');
-	const after = await page.locator('.how-section').boundingBox();
+	const after = await page.locator('#template').boundingBox();
 	expect(before).not.toBeNull();
 	expect(after).not.toBeNull();
 	expect(after!.y).toBeCloseTo(before!.y, 1);
@@ -73,7 +73,7 @@ test('an unavailable API removes the counter and its reserved space', async ({ p
 	await page.goto('/');
 	await expect(page.getByTestId('visitor-count-slot')).toHaveCount(0);
 	await expect(page.getByTestId('visitor-count')).toHaveCount(0);
-	await expect(page.locator('.hero-copy > :last-child')).toHaveAttribute('href', '/cek-ats');
+	await expect(page.getByTestId('landing-more')).toBeVisible();
 	await expect(page.getByText('pengunjung', { exact: true })).toHaveCount(0);
 });
 

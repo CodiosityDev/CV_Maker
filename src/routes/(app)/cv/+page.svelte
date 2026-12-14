@@ -4,6 +4,7 @@
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import type { CVDocument, CVMeta } from '#lib/core/schema/types.ts';
+	import type { RenderModel } from '#lib/core/render/index.ts';
 	import { LIMITS } from '#lib/core/schema/limits.ts';
 	import { cvRepo, incognito, storage, onExternalChange } from '#lib/core/storage/index.ts';
 	import { ACCOUNT_HINT_STORAGE_KEY } from '#lib/core/account/hint.ts';
@@ -15,6 +16,7 @@
 	import Input from '#lib/ui/Input.svelte';
 	import Toggle from '#lib/ui/Toggle.svelte';
 	import ExportPanel from '#lib/ui/ExportPanel.svelte';
+	import TemplateThumbnail from '#lib/ui/TemplateThumbnail.svelte';
 	import PdfUpload from '#lib/ui/PdfUpload.svelte';
 	import { clearLetterOffers, removeLetterOffer } from '#lib/ui/letter/offer.svelte.ts';
 	import JobLinks from '#lib/ui/JobLinks.svelte';
@@ -53,6 +55,29 @@
 	const wipeInstruction = $derived(t('dashboard.wipeInput').split('{word}'));
 	let active = $state(false);
 	let listRequest = 0;
+	/** Paper previews per CV id (the same render as the editor), loaded after the list. */
+	let papers = $state.raw(new Map<string, RenderModel>());
+	let releasePapers: (() => void) | undefined;
+	let paperRequest = 0;
+
+	/** Mini papers for the cards; the list shows at once, the previews follow. */
+	async function loadPapers() {
+		const request = ++paperRequest;
+		try {
+			const { loadRecentCvs } = await import('#lib/core/home/recent.ts');
+			const list = await loadRecentCvs({ limit: Infinity });
+			if (!active || request !== paperRequest) {
+				list.release();
+				return;
+			}
+			releasePapers?.();
+			releasePapers = list.release;
+			papers = new Map(list.items.map((item) => [item.meta.id, item.model]));
+		} catch {
+			// Cards stay usable without previews.
+		}
+	}
+	const editHref = (cv: CVMeta) => (cv.wizardCompleted ? `/cv/${cv.id}/edit` : `/buat/${cv.id}`);
 	let showOnHome = $state(homeRecentEnabled());
 	/** Logged in, Google Drive not connected: invite to connect (automatic backup + other devices). */
 	let drivePrompt = $state(false);
@@ -73,6 +98,7 @@
 			)
 				return;
 			cvs = list;
+			void loadPapers();
 			memory = mode === 'memory';
 			listError = false;
 			const ids = new Set(list.map((cv) => cv.id));
@@ -167,6 +193,8 @@
 			active = false;
 			listRequest += 1;
 			jobsRequest += 1;
+			paperRequest += 1;
+			releasePapers?.();
 			unsubscribe();
 			document.removeEventListener('visibilitychange', visible);
 		};
@@ -501,12 +529,13 @@
 
 <div class="site-container dashboard">
 	<div class="page-heading">
-		<div>
+		<div class="heading-text">
 			<h1>{t('dashboard.title')}</h1>
-			{#if incognito.active}<p class="session-label">{t('incognito.sessionLabel')}</p>{/if}
+			{#if incognito.active}<p class="session-label">{t('incognito.sessionLabel')}</p>
+			{:else}<p class="local-note">{t('dashboard.localNote')}</p>{/if}
 		</div>
 		<div class="heading-actions">
-			<PdfUpload showHint />
+			<PdfUpload />
 			<Button href="/buat">{t('dashboard.create')}</Button>
 		</div>
 	</div>
@@ -525,7 +554,6 @@
 			</div>
 		</section>
 	{/if}
-	{#if !incognito.active}<p class="local-note">{t('dashboard.localNote')}</p>{/if}
 	{#if memory}<p class="memory-warning" role="status">{t('dashboard.memoryWarning')}</p>{/if}
 	{#if incognito.active && incognito.expiredAt}
 		<p class="session-notice" role="status">{t('incognito.expiredMessage')}</p>
@@ -548,97 +576,113 @@
 		<div class="cv-list">
 			{#each cvs as cv (cv.id)}
 				<article class="cv-card" data-testid="cv-card" aria-labelledby="cv-title-{cv.id}">
-					<div class="card-heading">
-						<h2 id="cv-title-{cv.id}">{cv.title || t('dashboard.untitled')}</h2>
-						<button
-							class="more"
-							type="button"
-							disabled={busy}
-							onclick={() => more(cv)}
-							aria-label={t('dashboard.more', { title: cv.title || t('dashboard.untitled') })}
-						>
-							<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"
-								><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle
-									cx="19"
-									cy="12"
-									r="1.8"
-								/></svg
+					<!-- The paper is a second way to open the CV; the "Ubah" button is the accessible one. -->
+					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+					<a class="card-paper" href={editHref(cv)} tabindex="-1" aria-hidden="true">
+						{#if papers.get(cv.id)}
+							<TemplateThumbnail
+								meta={resolveTemplate(cv.templateId, cv.kind)}
+								model={papers.get(cv.id)!}
+							/>
+						{:else}<span class="paper-placeholder"></span>{/if}
+					</a>
+					<div class="card-body">
+						<div class="card-heading">
+							<h2 id="cv-title-{cv.id}">{cv.title || t('dashboard.untitled')}</h2>
+							<button
+								class="more"
+								type="button"
+								disabled={busy}
+								onclick={() => more(cv)}
+								aria-label={t('dashboard.more', { title: cv.title || t('dashboard.untitled') })}
 							>
-						</button>
+								<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"
+									><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle
+										cx="19"
+										cy="12"
+										r="1.8"
+									/></svg
+								>
+							</button>
+						</div>
+						<p class="full-name">{cv.fullName || t('dashboard.nameMissing')}</p>
+						<p class="target-role">{cv.targetRole || t('dashboard.roleMissing')}</p>
+						<div class="cv-meta">
+							<span class="tag"
+								>{t(cv.kind === 'ats' ? 'dashboard.kindAts' : 'dashboard.kindCreative')}</span
+							>
+							<span class="tag"
+								>{t(
+									`templates.${resolveTemplate(cv.templateId, cv.kind).id}.name` as MessageKey
+								)}</span
+							>
+							{#if cv.letterCount}<span class="tag"
+									>{t('letterEditor.count', { count: cv.letterCount })}</span
+								>{/if}
+							{#if !cv.wizardCompleted}<span class="tag unfinished"
+									>{t('dashboard.unfinished')}</span
+								>{/if}
+						</div>
+						<p class="updated">
+							{t('dashboard.updatedAt')}
+							<time datetime={cv.updatedAt}
+								>{new Intl.DateTimeFormat(i18n.locale === 'id' ? 'id-ID' : 'en-GB', {
+									dateStyle: 'medium',
+									timeStyle: 'short'
+								}).format(new Date(cv.updatedAt))}</time
+							>
+						</p>
+						<div class="primary-actions">
+							<Button href={editHref(cv)} variant="secondary"
+								>{t(cv.wizardCompleted ? 'dashboard.edit' : 'dashboard.continue')}</Button
+							>
+							<Button disabled={busy} onclick={(event) => showExport(cv, event.currentTarget)}
+								>{t('dashboard.download')}</Button
+							>
+						</div>
 					</div>
-					<p class="full-name">{cv.fullName || t('dashboard.nameMissing')}</p>
-					<p class="target-role">{cv.targetRole || t('dashboard.roleMissing')}</p>
-					<div class="cv-meta">
-						<span>{t(cv.kind === 'ats' ? 'dashboard.kindAts' : 'dashboard.kindCreative')}</span>
-						<span>{t('letterEditor.count', { count: cv.letterCount })}</span>
-						<span
-							>{t(
-								`templates.${resolveTemplate(cv.templateId, cv.kind).id}.name` as MessageKey
-							)}</span
-						>
-						{#if !cv.wizardCompleted}<span class="unfinished">{t('dashboard.unfinished')}</span
-							>{/if}
-					</div>
-					<p class="updated">
-						{t('dashboard.updatedAt')}
-						<time datetime={cv.updatedAt}
-							>{new Intl.DateTimeFormat(i18n.locale === 'id' ? 'id-ID' : 'en-GB', {
-								dateStyle: 'medium',
-								timeStyle: 'short'
-							}).format(new Date(cv.updatedAt))}</time
-						>
-					</p>
-					<div class="primary-actions">
-						<Button
-							href={cv.wizardCompleted ? `/cv/${cv.id}/edit` : `/buat/${cv.id}`}
-							variant="secondary"
-							>{t(cv.wizardCompleted ? 'dashboard.edit' : 'dashboard.continue')}</Button
-						>
-						<Button disabled={busy} onclick={(event) => showExport(cv, event.currentTarget)}
-							>{t('dashboard.download')}</Button
-						>
-					</div>
-					<div class="secondary-actions">{@render actions(cv)}</div>
 				</article>
 			{/each}
 		</div>
 	{/if}
 
-	{#if cvs.length && !incognito.active}
-		<Toggle
-			class="home-toggle"
-			label={t('dashboard.homeRecent')}
-			hint={t('dashboard.homeRecentHint')}
-			bind:checked={showOnHome}
-		/>
-	{/if}
+	<div class="device-settings">
+		{#if cvs.length && !incognito.active}
+			<Toggle
+				class="home-toggle"
+				label={t('dashboard.homeRecent')}
+				hint={t('dashboard.homeRecentHint')}
+				bind:checked={showOnHome}
+			/>
+		{/if}
 
-	{#if incognito.active}
-		<section class="session-end" aria-labelledby="session-end-heading">
-			<div>
-				<h2 id="session-end-heading">{t('incognito.endTitle')}</h2>
-				<p>{t('incognito.endDescription')}</p>
-			</div>
-			<Button variant="secondary" disabled={busy || loading} onclick={() => (endOpen = true)}
-				>{t('incognito.endAction')}</Button
-			>
-		</section>
-	{:else}
-		<section class="danger-zone" aria-labelledby="wipe-heading">
-			<div>
-				<h2 id="wipe-heading">{t('dashboard.wipeTitle')}</h2>
-				<p>{t('dashboard.wipeDescription')}</p>
-			</div>
-			<Button
-				variant="ghost"
-				disabled={busy || loading}
-				onclick={() => {
-					wipeText = '';
-					wipeOpen = true;
-				}}>{t('dashboard.wipeAction')}</Button
-			>
-		</section>
-	{/if}
+		{#if incognito.active}
+			<section class="session-end" aria-labelledby="session-end-heading">
+				<div>
+					<h2 id="session-end-heading">{t('incognito.endTitle')}</h2>
+					<p>{t('incognito.endDescription')}</p>
+				</div>
+				<Button variant="secondary" disabled={busy || loading} onclick={() => (endOpen = true)}
+					>{t('incognito.endAction')}</Button
+				>
+			</section>
+		{:else}
+			<section class="danger-zone" aria-labelledby="wipe-heading">
+				<div>
+					<h2 id="wipe-heading">{t('dashboard.wipeTitle')}</h2>
+					<p>{t('dashboard.wipeDescription')}</p>
+				</div>
+				<Button
+					variant="ghost"
+					disabled={busy || loading}
+					onclick={() => {
+						wipeText = '';
+						wipeOpen = true;
+					}}>{t('dashboard.wipeAction')}</Button
+				>
+			</section>
+		{/if}
+	</div>
 </div>
 
 <IncognitoEndDialog bind:open={endOpen} />
@@ -764,10 +808,13 @@
 	.page-heading {
 		display: flex;
 		flex-wrap: wrap;
-		align-items: center;
+		align-items: flex-end;
 		justify-content: space-between;
-		gap: 16px;
+		gap: 20px;
 		margin-bottom: 24px;
+	}
+	.heading-text {
+		max-width: 36rem;
 	}
 	h1 {
 		font-size: clamp(1.875rem, 5vw, 2.75rem);
@@ -777,11 +824,29 @@
 		font-size: 1.25rem;
 		font-weight: 650;
 	}
+	/* Phones: two full-width buttons of the same size; wider: side by side. */
 	.heading-actions {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-start;
+		display: grid;
 		gap: 8px;
+		width: 100%;
+	}
+	.heading-actions :global(.pdf-upload),
+	.heading-actions :global(.pdf-upload .upload-button),
+	.heading-actions :global(.button) {
+		width: 100%;
+		justify-content: center;
+	}
+	@media (min-width: 600px) {
+		.heading-actions {
+			display: flex;
+			align-items: center;
+			width: auto;
+		}
+		.heading-actions :global(.pdf-upload),
+		.heading-actions :global(.pdf-upload .upload-button),
+		.heading-actions :global(.button) {
+			width: auto;
+		}
 	}
 	.drive-prompt {
 		display: flex;
@@ -826,10 +891,7 @@
 		background: var(--color-brand-hover);
 	}
 	.local-note {
-		max-width: 800px;
-		padding: 20px;
-		border-radius: var(--radius-lg);
-		background: var(--color-mint-50);
+		margin-top: 8px;
 		color: var(--color-text-muted);
 		font-size: 0.875rem;
 		line-height: 1.7;
@@ -878,16 +940,49 @@
 	}
 	.cv-list {
 		display: grid;
-		gap: 20px;
-		margin-top: 28px;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+		gap: 16px;
+		margin-top: 8px;
 	}
 	.cv-card {
+		display: grid;
+		grid-template-columns: 96px minmax(0, 1fr);
+		gap: 16px;
 		min-width: 0;
-		padding: 20px;
+		padding: 16px;
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-lg);
 		background: var(--color-surface);
 		box-shadow: var(--shadow-card);
+		transition: border-color var(--motion-duration) var(--motion-ease);
+	}
+	.cv-card:hover {
+		border-color: var(--color-brand-100);
+	}
+	.card-paper {
+		display: block;
+		align-self: start;
+		border-radius: 6px;
+	}
+	.card-paper :global(.thumbnail) {
+		box-shadow: var(--shadow-card);
+		transition: border-color var(--motion-duration) var(--motion-ease);
+	}
+	.card-paper:hover :global(.thumbnail) {
+		border-color: var(--color-brand);
+	}
+	.paper-placeholder {
+		display: block;
+		aspect-ratio: 210 / 297;
+		border: 1px solid var(--color-border);
+		border-radius: 6px;
+		background: var(--color-paper);
+		opacity: 0.6;
+	}
+	.card-body {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
 	}
 	.card-heading {
 		display: flex;
@@ -897,34 +992,40 @@
 	}
 	.card-heading h2 {
 		min-width: 0;
-		padding-top: 8px;
+		padding-top: 6px;
+		font-size: 1.0625rem;
 		overflow-wrap: anywhere;
-		line-height: 1.5;
+		line-height: 1.45;
 	}
 	.more {
 		display: grid;
-		width: 44px;
-		min-width: 44px;
-		height: 44px;
+		width: 40px;
+		min-width: 40px;
+		height: 40px;
+		margin: -2px -6px 0 0;
 		place-items: center;
 		padding: 0;
 		border: 0;
 		border-radius: var(--radius-md);
-		background: var(--color-brand-50);
+		background: transparent;
 		color: var(--color-brand-ink);
 		cursor: pointer;
 	}
+	.more:hover:not(:disabled) {
+		background: var(--color-brand-50);
+	}
 	.more svg {
-		width: 24px;
-		height: 24px;
+		width: 22px;
+		height: 22px;
 	}
 	.full-name {
-		margin-top: 12px;
+		margin-top: 6px;
+		font-size: 0.9375rem;
 		font-weight: 600;
 		overflow-wrap: anywhere;
 	}
 	.target-role {
-		margin-top: 4px;
+		margin-top: 2px;
 		color: var(--color-text-muted);
 		font-size: 0.875rem;
 		overflow-wrap: anywhere;
@@ -932,12 +1033,19 @@
 	.cv-meta {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 8px 16px;
-		margin-top: 20px;
-		font-size: 0.75rem;
-		color: var(--color-text-muted);
+		gap: 6px;
+		margin-top: 12px;
 	}
-	.unfinished {
+	.tag {
+		padding: 2px 8px;
+		border: 1px solid var(--color-border);
+		border-radius: 999px;
+		color: var(--color-text-muted);
+		font-size: 0.75rem;
+		line-height: 1.6;
+	}
+	.tag.unfinished {
+		border-color: var(--color-brand-100);
 		color: var(--color-brand-ink);
 		font-weight: 600;
 	}
@@ -950,16 +1058,13 @@
 	.primary-actions {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 12px;
-		margin-top: 24px;
+		gap: 8px;
+		margin-top: auto;
+		padding-top: 16px;
 	}
 	.primary-actions :global(.button) {
 		padding-inline: 12px;
 	}
-	.secondary-actions {
-		display: none;
-	}
-	.secondary-actions button,
 	.menu-actions button {
 		min-height: 44px;
 		padding: 8px 12px;
@@ -973,11 +1078,9 @@
 		text-align: left;
 		cursor: pointer;
 	}
-	.secondary-actions button:hover:not(:disabled),
 	.menu-actions button:hover:not(:disabled) {
 		background: var(--color-brand-50);
 	}
-	.secondary-actions button.delete-action,
 	.menu-actions button.delete-action {
 		color: var(--color-danger);
 	}
@@ -998,8 +1101,12 @@
 		font-size: 0.875rem;
 		line-height: 1.7;
 	}
-	.dashboard :global(.home-toggle) {
-		margin-top: 32px;
+	.device-settings {
+		display: grid;
+		gap: 20px;
+		margin-top: 40px;
+		padding-top: 24px;
+		border-top: 1px solid var(--color-border);
 	}
 	.danger-zone p,
 	.session-end p {
@@ -1010,16 +1117,26 @@
 	}
 	.danger-zone,
 	.session-end {
-		display: grid;
-		justify-items: start;
-		gap: 16px;
-		margin-top: 32px;
-		padding: 20px;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px 24px;
+		padding: 16px 20px;
+		border: 1px solid var(--color-border);
 		border-radius: var(--radius-lg);
-		background: var(--color-coral-50);
+	}
+	.danger-zone > div,
+	.session-end > div {
+		flex: 1 1 24rem;
+		min-width: 0;
 	}
 	.session-end {
 		background: var(--color-brand-50);
+	}
+	.danger-zone p,
+	.session-end p {
+		margin-top: 4px;
 	}
 	.danger-zone h2,
 	.session-end h2 {
@@ -1041,20 +1158,8 @@
 		.dashboard {
 			padding-top: 48px;
 		}
-		.cv-list {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-		}
-		.more {
-			display: none;
-		}
-		.card-heading h2 {
-			padding-top: 0;
-		}
-		.secondary-actions {
-			display: flex;
-			flex-wrap: wrap;
-			gap: 4px;
-			margin: 12px -12px -8px;
+		.cv-card {
+			grid-template-columns: 112px minmax(0, 1fr);
 		}
 	}
 </style>

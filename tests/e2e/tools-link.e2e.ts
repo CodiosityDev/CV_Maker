@@ -200,23 +200,23 @@ for (const theme of ['light', 'dark'] as const) {
 			).toHaveCount(0);
 		});
 
-		test('the application dropdown keeps the same localized external link as its last item', async ({
+		test('the application dropdown keeps the same localized external link with the other sites', async ({
 			page
 		}) => {
 			await page.goto('/buat');
 			await page.waitForLoadState('networkidle');
 			const header = page.locator('.app-header');
-			const menu = header.locator('.app-menu');
+			const menu = header.locator('.nav-menu');
 			for (const locale of ['id', 'en'] as const) {
 				await header.getByRole('button', { name: copy[locale].language, exact: true }).click();
-				await menu.locator('summary').click();
-				await expect(menu).toHaveAttribute('open', '');
+				await menu.locator('.menu-toggle').click();
+				await expect(menu.locator('.menu-toggle')).toHaveAttribute('aria-expanded', 'true');
 				const tools = menu.locator(`a[href="${toolsUrl}"]`);
 				await externalContract(tools, locale);
-				await expect(menu.getByRole('link').last()).toHaveAttribute('href', toolsUrl);
+				await expect(menu.locator('.external a').first()).toHaveAttribute('href', toolsUrl);
 				await fitsAndReceivesPointer(header);
-				await menu.locator('summary').click();
-				await expect(menu).not.toHaveAttribute('open', '');
+				await menu.locator('.menu-toggle').click();
+				await expect(menu.locator('.menu-toggle')).toHaveAttribute('aria-expanded', 'false');
 			}
 		});
 	});

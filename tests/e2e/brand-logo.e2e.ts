@@ -19,7 +19,7 @@ test('the chosen mark fits site and app headers and browser icons are served', a
 			const geometry = await header.evaluate((element) => {
 				const brand = element.querySelector('.brand')!.getBoundingClientRect();
 				const controls = [
-					...element.querySelectorAll('.brand, .language-switcher, .incognito-toggle, .app-menu')
+					...element.querySelectorAll('.brand, .language-switcher, .incognito-toggle, .nav-menu')
 				].map((control) => control.getBoundingClientRect());
 				return {
 					overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,

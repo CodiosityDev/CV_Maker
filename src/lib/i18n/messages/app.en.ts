@@ -795,6 +795,9 @@ export const appEn: AppMessages = {
 			'The PDF is saved straight to the folder you choose (no print menu). Its text stays readable for ATS, and you can upload this file again in My CVs to keep editing.',
 		printFallback:
 			'This CV uses letters outside the Latin alphabet, so the PDF is made with the browser’s print menu to show every letter. A PDF from the print menu cannot be uploaded again for editing.',
+		lock: 'Lock the PDF so other apps cannot edit it',
+		lockHint:
+			'It still opens, prints, and reads fine in ATS. Acrobat, Word, and other PDF editors refuse to edit it; if forced, a “CV MAKER” watermark may appear. You can still edit it here.',
 		guideTitle: 'How to save as PDF',
 		android: 'Android · Chrome',
 		androidGuide:
@@ -974,6 +977,10 @@ export const appEn: AppMessages = {
 		unavailable: 'Sharing is not available yet.',
 		signInPrompt: 'Sign in to share your CV by link, like sharing on Google Drive.',
 		signIn: 'Sign in to share',
+		limitInfo:
+			'One account can share up to {max} CVs (Private, link, and Public all count). {used} of {max} used.',
+		limitFull:
+			'You already share {max} CVs, the maximum. To share this one, open Share on another CV and choose Remove from server.',
 		accessLabel: 'Who can see it',
 		accessPrivate: 'Private',
 		accessPrivateHint: 'Only you. Nobody else can open the link.',
