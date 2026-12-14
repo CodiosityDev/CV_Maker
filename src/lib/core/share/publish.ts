@@ -83,6 +83,10 @@ export const shareSync = {
 	info(cvId: string): ShareInfo | undefined {
 		return known?.get(cvId);
 	},
+	/** How many CVs this account shares (every access level counts), or undefined if not loaded. */
+	count(): number | undefined {
+		return known?.size;
+	},
 	/**
 	 * After the editor saved `cv`: re-uploads it a few seconds later when its link has
 	 * "Perbarui otomatis" (several quick edits = one upload). Pass a plain object, not a proxy.

@@ -171,7 +171,9 @@ test('clipboard denial has a selectable fallback and PDF page prints only the CV
 	const pdfBytes = await bytes(pdfDownload);
 	expect(pdfBytes.subarray(0, 5).toString()).toBe('%PDF-');
 	const pdfText = pdfBytes.toString('latin1');
-	expect(pdfText).toContain('/CVMakerData');
+	// "Kunci PDF" is on by default: locked for other editors, CV data still inside (sealed).
+	expect(pdfText).toContain('/Encrypt');
+	expect(pdfText).toContain('%CVMKR1:');
 	expect(pdfText).not.toContain('Universitas Contoh'); // CV data inside is encoded
 	expect(await page.evaluate(() => document.documentElement.dataset.printCalls)).toBe('0');
 	await expect(page.locator('.notification')).toContainText('PDF tersimpan.');
@@ -198,9 +200,9 @@ test('clipboard denial has a selectable fallback and PDF page prints only the CV
 		.getByTestId('upload-pdf-input')
 		.first()
 		.setInputFiles('tests/fixtures/scan-simple.pdf');
-	await expect(page.locator('.notification[data-kind="error"]')).toContainText(
-		'bukan hasil unduhan CV Maker'
-	);
+	// A CV made elsewhere is converted into a new CV to check in the editor.
+	await expect(page).toHaveURL(/\/cv\/[a-f\d-]+\/edit$/);
+	await expect(page.locator('.notification')).toContainText('Periksa setiap bagian');
 	await page.goto(printUrl);
 	await expect(paper).toBeVisible();
 	await expect(toolbar).toBeVisible();

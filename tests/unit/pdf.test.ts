@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
@@ -7,6 +8,7 @@ import {
 	type FontRef
 } from '../../src/lib/core/pdf/document';
 import { encodeCvPayload, findCvPayload, readCvPayload } from '../../src/lib/core/pdf/payload';
+import { md5, rc4 } from '../../src/lib/core/pdf/protect';
 import { parseTrueType, woffToSfnt } from '../../src/lib/core/pdf/truetype';
 import {
 	HELVETICA_BOLD_WIDTHS,
@@ -145,5 +147,79 @@ describe('CV data inside the PDF', () => {
 		const tampered = data.slice(0, 40) + (data[40] === 'A' ? 'B' : 'A') + data.slice(41);
 		const bytes = buildPdf({ pages: [{ ops: [], links: [] }], data: tampered });
 		expect(await readCvPayload(bytes)).toBeNull();
+	});
+});
+
+describe('Locked PDF ("Kunci PDF")', () => {
+	it('computes MD5 and RC4 like the reference implementations', () => {
+		for (const text of ['', 'a', 'abc', 'x'.repeat(55), 'y'.repeat(56), 'z'.repeat(200)]) {
+			const bytes = new TextEncoder().encode(text);
+			expect(Buffer.from(md5(bytes)).toString('hex')).toBe(
+				createHash('md5').update(bytes).digest('hex')
+			);
+		}
+		// RFC 6229-style vector: key "Key", plaintext "Plaintext".
+		const out = rc4(new TextEncoder().encode('Key'), new TextEncoder().encode('Plaintext'));
+		expect(Buffer.from(out).toString('hex')).toBe('bbf316e8d940af0ad3');
+	});
+
+	it('opens without a password, keeps text and links readable, forbids editing', async () => {
+		const ops = [
+			textOp('Budi Santoso — Data Analyst', 120, { standard: 'Helvetica' }, HELVETICA_WIDTHS)
+		];
+		const bytes = buildPdf({
+			pages: [
+				{ ops, links: [{ x: 50, y: 100, w: 100, h: 20, uri: 'https://example.com/budi' }] },
+				{
+					ops: [textOp('Halaman dua', 120, { standard: 'Helvetica' }, HELVETICA_WIDTHS)],
+					links: []
+				}
+			],
+			info: { title: 'Budi Santoso – Data Analyst', author: 'Budi Santoso' },
+			lang: 'id',
+			protect: true
+		});
+		const raw = new TextDecoder('latin1').decode(bytes);
+		expect(raw).toContain('/Encrypt');
+		// Neither the text nor the link is visible in the raw file.
+		expect(raw).not.toContain('example.com');
+
+		const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+		const task = pdfjs.getDocument({ data: bytes.slice(), useSystemFonts: false, verbosity: 0 });
+		const doc = await task.promise;
+		const page = await doc.getPage(1);
+		const text = (await page.getTextContent()).items
+			.map((item) => ('str' in item ? item.str : ''))
+			.join('');
+		expect(text).toContain('Budi Santoso — Data Analyst');
+		// The watermark is lines, never text.
+		expect(text).not.toMatch(/CV ?MAKER/i);
+		const annotations = await page.getAnnotations();
+		expect(annotations[0]?.url).toBe('https://example.com/budi');
+		const { info } = (await doc.getMetadata()) as { info: Record<string, unknown> };
+		expect(info.Title).toBe('Budi Santoso – Data Analyst');
+		const permissions = (await doc.getPermissions()) ?? [];
+		const flags = pdfjs.PermissionFlag;
+		expect(permissions).toContain(flags.PRINT);
+		expect(permissions).toContain(flags.COPY);
+		expect(permissions).toContain(flags.COPY_FOR_ACCESSIBILITY);
+		expect(permissions).toContain(flags.PRINT_HIGH_QUALITY);
+		expect(permissions).not.toContain(flags.MODIFY_CONTENTS);
+		expect(permissions).not.toContain(flags.MODIFY_ANNOTATIONS);
+		expect(permissions).not.toContain(flags.ASSEMBLE);
+		// The watermark layer exists and is off.
+		const layers = await doc.getOptionalContentConfig();
+		const groups = [...layers];
+		expect(groups).toHaveLength(1);
+		expect(groups[0]![1].visible).toBe(false);
+		expect(await pdfText(bytes)).toEqual(['Budi Santoso — Data Analyst', 'Halaman dua']);
+		await task.destroy();
+	});
+
+	it('still carries the CV data for editing here', async () => {
+		const backup = JSON.stringify({ format: 'cvmaker-backup', cvs: [{ id: 'x' }] });
+		const data = await encodeCvPayload(backup);
+		const bytes = buildPdf({ pages: [{ ops: [], links: [] }], data, protect: true });
+		expect(await readCvPayload(bytes)).toBe(backup);
 	});
 });

@@ -8,12 +8,15 @@
 	import { t } from '#lib/i18n/index.svelte.ts';
 	import { resolveTemplate, type TemplateComponent } from '#lib/templates/registry.ts';
 	import Button from '#lib/ui/Button.svelte';
+	import Checkbox from '#lib/ui/Checkbox.svelte';
 	import { toast } from '#lib/ui/toast.svelte.ts';
 	import LetterOffer from '#lib/ui/letter/LetterOffer.svelte';
 	import { markCvDownloaded } from '#lib/ui/letter/offer.svelte.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
+	/** "Kunci PDF": other apps cannot edit it; a forced edit can show a watermark. */
+	let lockPdf = $state(true);
 	const backHref = $derived(
 		page.url.searchParams.get('from') === 'editor' && data.cv ? `/cv/${data.cv.id}/edit` : '/cv'
 	);
@@ -174,7 +177,7 @@
 					);
 			const target = await pdf.chooseSaveTarget(fileName);
 			if (!target || unavailable || data.cv?.id !== cv.id) return;
-			const result = await pdf.createCvPdf(cv);
+			const result = await pdf.createCvPdf(cv, { protect: lockPdf });
 			if (unavailable || data.cv?.id !== cv.id) return;
 			await target(result.blob);
 			markCvDownloaded(cv.id);
@@ -221,6 +224,15 @@
 		<p class="print-note">
 			{t(needsPrint ? 'printPage.printFallback' : 'printPage.editableNote')}
 		</p>
+		{#if !needsPrint}
+			<Checkbox
+				class="print-lock"
+				label={t('printPage.lock')}
+				hint={t('printPage.lockHint')}
+				bind:checked={lockPdf}
+				disabled={saving}
+			/>
+		{/if}
 		<details class="print-guide" hidden={!needsPrint}>
 			<summary>{t('printPage.guideTitle')}</summary>
 			<dl>
@@ -285,6 +297,9 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: 8px;
+	}
+	.print-page :global(.print-lock) {
+		margin-bottom: 16px;
 	}
 	.print-note {
 		margin: 0 0 16px;

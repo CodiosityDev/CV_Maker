@@ -46,7 +46,18 @@ export const id = {
 		account: 'Akun',
 		signOut: 'Keluar',
 		signedOut: 'Kamu sudah keluar.',
-		signOutError: 'Gagal keluar. Periksa koneksi lalu coba lagi.'
+		signOutError: 'Gagal keluar. Periksa koneksi lalu coba lagi.',
+		upload: 'Unggah CV untuk diedit',
+		createHint: 'Mulai CV baru dengan panduan',
+		myCvsHint: 'CV yang tersimpan di perangkat ini',
+		uploadHint: 'PDF, Word, atau TXT dari mana saja',
+		letterHint: 'Surat formal dari isi CV-mu',
+		atsCheckHint: 'Nilai CV-mu untuk sistem ATS',
+		accountHint: 'Berbagi CV dan backup Google Drive',
+		signInHint: 'Opsional: berbagi CV dan backup',
+		groupTools: 'Alat CV',
+		groupHelp: 'Info',
+		groupOther: 'Situs lain'
 	},
 	footer: {
 		madeBy: 'Dibuat oleh',

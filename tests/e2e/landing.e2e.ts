@@ -7,14 +7,27 @@ test('landing offers the planned CV actions and honest template guidance', async
 		'Buat CV untuk lamaran pertamamu.'
 	);
 
-	const createLinks = page.getByRole('link', { name: 'Buat CV', exact: true });
-	// Hero + header CTA (the header CTA is hidden below 360px; the menu keeps "Buat CV" there).
-	expect(await createLinks.count()).toBeGreaterThanOrEqual(
-		page.viewportSize()!.width < 360 ? 1 : 2
-	);
-	for (const link of await createLinks.all()) {
+	// One main action in the hero; the header keeps "Buat CV" (hidden below 360px).
+	const start = page.getByRole('link', { name: 'Mulai buat CV', exact: true });
+	await expect(start).toHaveAttribute('href', '/buat');
+	for (const link of await page.getByRole('link', { name: 'Buat CV', exact: true }).all())
 		await expect(link).toHaveAttribute('href', '/buat');
-	}
+	await expect(page.getByTestId('landing-more')).toContainText('Sudah punya CV?');
+	await expect(
+		page.getByTestId('landing-more').getByRole('button', { name: 'Unggah untuk diedit' })
+	).toBeVisible();
+	await expect(
+		page.getByTestId('landing-more').getByRole('link', { name: 'cek skor ATS-nya' })
+	).toHaveAttribute('href', '/cek-ats');
+	// Template gallery: real templates, each starts a CV with that template.
+	const gallery = page.locator('#template');
+	await expect(gallery.getByRole('link', { name: /^Gunakan / })).toHaveCount(3);
+	await expect(gallery.getByRole('link', { name: 'Gunakan ATS Klasik' })).toHaveAttribute(
+		'href',
+		'/buat?template=ats-klasik'
+	);
+	await gallery.getByRole('button', { name: 'CV Creative', exact: true }).click();
+	await expect(gallery.getByRole('link', { name: 'Gunakan Creative Sidebar' })).toBeVisible();
 	// "CV Saya" and "Masuk" live in the header dropdown (closed until the menu button is pressed).
 	await expect(page.locator('header nav a[href="/cv"]')).toBeHidden();
 	await expect(page.locator('header nav a[href="/masuk"]')).toBeHidden();

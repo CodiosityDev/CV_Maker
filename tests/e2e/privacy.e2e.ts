@@ -47,8 +47,8 @@ async function advance(page: Page, title: string, skip = false) {
 }
 
 async function dashboard(page: Page) {
-	const menu = page.locator('.app-menu');
-	await menu.locator('summary').click();
+	const menu = page.locator('.nav-menu');
+	await menu.locator('.menu-toggle').click();
 	await menu.getByRole('link', { name: 'CV Saya', exact: true }).click();
 	await expect(page).toHaveURL(/\/cv$/);
 	await expect(cards(page)).toHaveCount(1);

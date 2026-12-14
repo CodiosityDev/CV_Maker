@@ -6,6 +6,7 @@
  * Coordinates in the display list are CSS pixels from the page's top-left corner.
  */
 import { zlibSync } from 'fflate';
+import { createPdfLock, toHex } from './protect';
 import type { TrueTypeFont } from './truetype';
 import { HELVETICA_BOLD_WIDTHS, HELVETICA_WIDTHS } from './winansi';
 
@@ -79,6 +80,11 @@ export interface PdfInput {
 	data?: string;
 	/** Document language, e.g. "id" (screen readers, ATS). */
 	lang?: string;
+	/**
+	 * "Kunci PDF": no editing in other apps (protect.ts) and a hidden watermark — drawn as lines,
+	 * not text, so ATS never reads it — that shows when a tool ignores the hidden layer.
+	 */
+	protect?: boolean;
 }
 
 /** A4 in CSS px (96 dpi) and PDF points. */
@@ -101,6 +107,136 @@ export function pdfString(text: string): string {
 	for (let i = 0; i < text.length; i++)
 		hex += text.charCodeAt(i).toString(16).padStart(4, '0').toUpperCase();
 	return `<${hex}>`;
+}
+
+/** The bytes of a PDF text string (what `pdfString` writes), for encryption. */
+function stringBytes(text: string): Uint8Array {
+	if (/^[\x20-\x7e]*$/.test(text)) return latin1(text);
+	const out = new Uint8Array(2 + text.length * 2);
+	out[0] = 0xfe;
+	out[1] = 0xff;
+	for (let i = 0; i < text.length; i++) {
+		out[2 + i * 2] = text.charCodeAt(i) >> 8;
+		out[3 + i * 2] = text.charCodeAt(i) & 0xff;
+	}
+	return out;
+}
+
+/**
+ * Stroke letters for the hidden watermark "CV MAKER": polylines in a 1×1 box (y up). Lines, not
+ * text, so no text extractor (ATS) ever reads them.
+ */
+const WATERMARK_GLYPHS: Record<string, [number, number][][]> = {
+	C: [
+		[
+			[1, 0.82],
+			[0.72, 1],
+			[0.28, 1],
+			[0, 0.72],
+			[0, 0.28],
+			[0.28, 0],
+			[0.72, 0],
+			[1, 0.18]
+		]
+	],
+	V: [
+		[
+			[0, 1],
+			[0.5, 0],
+			[1, 1]
+		]
+	],
+	M: [
+		[
+			[0, 0],
+			[0, 1],
+			[0.5, 0.42],
+			[1, 1],
+			[1, 0]
+		]
+	],
+	A: [
+		[
+			[0, 0],
+			[0.5, 1],
+			[1, 0]
+		],
+		[
+			[0.22, 0.42],
+			[0.78, 0.42]
+		]
+	],
+	K: [
+		[
+			[0, 0],
+			[0, 1]
+		],
+		[
+			[1, 1],
+			[0, 0.42]
+		],
+		[
+			[0.3, 0.62],
+			[1, 0]
+		]
+	],
+	E: [
+		[
+			[1, 1],
+			[0, 1],
+			[0, 0],
+			[1, 0]
+		],
+		[
+			[0, 0.5],
+			[0.75, 0.5]
+		]
+	],
+	R: [
+		[
+			[0, 0],
+			[0, 1],
+			[0.68, 1],
+			[1, 0.84],
+			[1, 0.66],
+			[0.68, 0.5],
+			[0, 0.5]
+		],
+		[
+			[0.45, 0.5],
+			[1, 0]
+		]
+	]
+};
+
+/** Content-stream operators for three diagonal "CV MAKER" lines across an A4 page. */
+function watermarkPath(): string {
+	const text = 'CV MAKER';
+	const h = 46;
+	const w = h * 0.62;
+	const gap = h * 0.3;
+	const total = [...text].reduce((sum, c) => sum + (c === ' ' ? w : w + gap), -gap);
+	let path = '';
+	let x = -total / 2;
+	for (const char of text) {
+		if (char === ' ') {
+			x += w;
+			continue;
+		}
+		for (const line of WATERMARK_GLYPHS[char] ?? [])
+			line.forEach(([px, py], i) => {
+				path += `${num(x + px * w)} ${num(py * h - h / 2)} ${i ? 'l' : 'm'}\n`;
+			});
+		x += w + gap;
+	}
+	const angle = (35 * Math.PI) / 180;
+	const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
+	return [0.22, 0.5, 0.78]
+		.map(
+			(at) =>
+				`q\n0.72 0.72 0.76 RG\n5 w\n1 J\n1 j\n${num(cos)} ${num(sin)} ${num(-sin)} ${num(cos)} ${num(PAGE_WIDTH_PT / 2)} ${num(PAGE_HEIGHT_PT * (1 - at))} cm\n${path}S\nQ\n`
+		)
+		.join('');
 }
 
 function latin1(text: string): Uint8Array {
@@ -151,11 +287,16 @@ const color = (rgb: Rgb, op: 'rg' | 'RG') => `${rgb.map((c) => num(c / 255)).joi
 export function buildPdf(input: PdfInput): Uint8Array {
 	const objects: (Uint8Array | undefined)[] = [];
 	const alloc = () => objects.push(undefined);
+	const lock = input.protect ? createPdfLock() : undefined;
+	/** A text string inside object `id` (encrypted when the PDF is locked). */
+	const str = (id: number, text: string) =>
+		lock ? toHex(lock.encrypt(id, stringBytes(text))) : pdfString(text);
 	const put = (id: number, body: string) => {
 		objects[id - 1] = latin1(`${id} 0 obj\n${body}\nendobj\n`);
 	};
 	const putStream = (id: number, dict: string, data: Uint8Array, compress = true) => {
-		const payload = compress ? zlibSync(data, { level: 9 }) : data;
+		const packed = compress ? zlibSync(data, { level: 9 }) : data;
+		const payload = lock ? lock.encrypt(id, packed) : packed;
 		const head = latin1(
 			`${id} 0 obj\n<< ${dict}${compress ? ' /Filter /FlateDecode' : ''} /Length ${payload.length} >>\nstream\n`
 		);
@@ -170,6 +311,10 @@ export function buildPdf(input: PdfInput): Uint8Array {
 	const catalogId = alloc();
 	const pagesId = alloc();
 	const infoId = alloc();
+	// The watermark sits in an optional-content layer that is OFF for viewing and printing (and
+	// not listed in the Layers panel); tools that drop that switch show it.
+	const watermarkId = lock ? alloc() : undefined;
+	const watermark = watermarkId ? watermarkPath() : '';
 
 	// Fonts: one resource name per font actually used.
 	const fontNames = new Map<string, { name: string; widths: number[] }>();
@@ -283,6 +428,7 @@ export function buildPdf(input: PdfInput): Uint8Array {
 					`1 0 0 1 ${num(xs[0]! * PT)} ${num(PAGE_HEIGHT_PT - op.y * PT)} Tm\n[${tj}] TJ\nET\n`;
 			}
 		}
+		if (watermark) content += `/OC /CVM BDC\n${watermark}EMC\n`;
 		putStream(contentId, '', latin1(content));
 
 		const annots = page.links.map((link) => {
@@ -291,7 +437,7 @@ export function buildPdf(input: PdfInput): Uint8Array {
 			const top = PAGE_HEIGHT_PT - link.y * PT;
 			put(
 				id,
-				`<< /Type /Annot /Subtype /Link /Rect [${num(x)} ${num(top - link.h * PT)} ${num(x + link.w * PT)} ${num(top)}] /Border [0 0 0] /A << /S /URI /URI ${pdfString(link.uri)} >> >>`
+				`<< /Type /Annot /Subtype /Link /Rect [${num(x)} ${num(top - link.h * PT)} ${num(x + link.w * PT)} ${num(top)}] /Border [0 0 0] /A << /S /URI /URI ${str(id, link.uri)} >> >>`
 			);
 			return `${id} 0 R`;
 		});
@@ -301,7 +447,7 @@ export function buildPdf(input: PdfInput): Uint8Array {
 			.join(' ');
 		put(
 			pageId,
-			`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${PAGE_WIDTH_PT} ${PAGE_HEIGHT_PT}] /Resources << /ProcSet [/PDF /Text /ImageC] /Font << ${fonts} >> /XObject << ${images} >> >> /Contents ${contentId} 0 R${annots.length ? ` /Annots [${annots.join(' ')}]` : ''} >>`
+			`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${PAGE_WIDTH_PT} ${PAGE_HEIGHT_PT}] /Resources << /ProcSet [/PDF /Text /ImageC] /Font << ${fonts} >> /XObject << ${images} >>${watermarkId ? ` /Properties << /CVM ${watermarkId} 0 R >>` : ''} >> /Contents ${contentId} 0 R${annots.length ? ` /Annots [${annots.join(' ')}]` : ''} >>`
 		);
 	}
 
@@ -310,13 +456,25 @@ export function buildPdf(input: PdfInput): Uint8Array {
 		`<< /Type /Pages /Kids [${pageIds.map((id) => `${id} 0 R`).join(' ')}] /Count ${pageIds.length} >>`
 	);
 	let dataRef = '';
-	if (input.data !== undefined) {
+	// Locked: the (already sealed) CV data goes into a comment, which PDF encryption leaves as it
+	// is, so `findCvPayload` reads it straight from the file bytes.
+	const dataComment = lock && input.data !== undefined ? latin1(`%${input.data}\n`) : undefined;
+	if (input.data !== undefined && !lock) {
 		const dataId = alloc();
 		putStream(dataId, '/Type /CVMakerData', latin1(input.data), false);
 		dataRef = ` /CVMakerData ${dataId} 0 R`;
 	}
-	const lang = input.lang ? ` /Lang ${pdfString(input.lang)}` : '';
-	put(catalogId, `<< /Type /Catalog /Pages ${pagesId} 0 R${lang}${dataRef} >>`);
+	const lang = input.lang ? ` /Lang ${str(catalogId, input.lang)}` : '';
+	let layers = '';
+	if (watermarkId) {
+		put(
+			watermarkId,
+			`<< /Type /OCG /Name ${str(watermarkId, 'CV Maker')} /Usage << /View << /ViewState /OFF >> /Print << /PrintState /OFF >> >> >>`
+		);
+		const ref = `${watermarkId} 0 R`;
+		layers = ` /OCProperties << /OCGs [${ref}] /D << /Order [] /ON [] /OFF [${ref}] /AS [<< /Event /View /OCGs [${ref}] /Category [/View] >> << /Event /Print /OCGs [${ref}] /Category [/Print] >>] >> >>`;
+	}
+	put(catalogId, `<< /Type /Catalog /Pages ${pagesId} 0 R${lang}${dataRef}${layers} >>`);
 	const info = input.info ?? {};
 	const date = new Date()
 		.toISOString()
@@ -324,8 +482,14 @@ export function buildPdf(input: PdfInput): Uint8Array {
 		.replace(/\.\d+Z$/, 'Z');
 	put(
 		infoId,
-		`<< ${info.title ? `/Title ${pdfString(info.title)} ` : ''}${info.author ? `/Author ${pdfString(info.author)} ` : ''}${info.subject ? `/Subject ${pdfString(info.subject)} ` : ''}${info.keywords ? `/Keywords ${pdfString(info.keywords)} ` : ''}/Creator (CV Maker) /Producer (CV Maker) /CreationDate (D:${date}) >>`
+		`<< ${info.title ? `/Title ${str(infoId, info.title)} ` : ''}${info.author ? `/Author ${str(infoId, info.author)} ` : ''}${info.subject ? `/Subject ${str(infoId, info.subject)} ` : ''}${info.keywords ? `/Keywords ${str(infoId, info.keywords)} ` : ''}/Creator ${str(infoId, 'CV Maker')} /Producer ${str(infoId, 'CV Maker')} /CreationDate ${str(infoId, `D:${date}`)} >>`
 	);
+	let encryptRef = '';
+	if (lock) {
+		const encryptId = alloc();
+		put(encryptId, lock.dictionary);
+		encryptRef = ` /Encrypt ${encryptId} 0 R /ID [${lock.idHex} ${lock.idHex}]`;
+	}
 
 	// File: header, objects, cross-reference table, trailer.
 	const header = latin1('%PDF-1.7\n%\xe2\xe3\xcf\xd3\n');
@@ -336,9 +500,11 @@ export function buildPdf(input: PdfInput): Uint8Array {
 		offsets.push(length);
 		length += object.length;
 	}
+	const bodyEnd = length;
+	if (dataComment) length += dataComment.length;
 	let xref = `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
 	for (const offset of offsets) xref += `${String(offset).padStart(10, '0')} 00000 n \n`;
-	xref += `trailer\n<< /Size ${objects.length + 1} /Root ${catalogId} 0 R /Info ${infoId} 0 R >>\nstartxref\n${length}\n%%EOF\n`;
+	xref += `trailer\n<< /Size ${objects.length + 1} /Root ${catalogId} 0 R /Info ${infoId} 0 R${encryptRef} >>\nstartxref\n${length}\n%%EOF\n`;
 	const tail = encoder.encode(xref);
 	const out = new Uint8Array(length + tail.length);
 	out.set(header);
@@ -347,6 +513,7 @@ export function buildPdf(input: PdfInput): Uint8Array {
 		out.set(object!, position);
 		position += object!.length;
 	}
-	out.set(tail, position);
+	if (dataComment) out.set(dataComment, bodyEnd);
+	out.set(tail, length);
 	return out;
 }
