@@ -1,3 +1,5 @@
 overrides:
   # GHSA-g3hv-75wg-m249 (ReDoS): eslint still depends on minimatch 10. Dev tooling only.
-  minimatch@>=7.0.0 <11.0.1: ^11.0.1
+  minimatch@>=7.0.0 <11.0.7: ^11.0.7
+  # 2026-12: cross-spawn advisories (Windows command/argument injection), fixed in 7.1.1. Only eslint uses it.
+  cross-spawn@>=7.0.0 <7.1.1: ^7.1.1
