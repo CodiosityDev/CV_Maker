@@ -8,7 +8,7 @@
 	/**
 	 * A real page of one template, filled with the fictional sample CV (home page gallery). Loaded
 	 * lazily by the landing page, so the fixtures, the render model and the templates never weigh on
-	 * its first JS.
+	 * its first JS. Rendered right away: the landing mounts one per idle period, never mid-scroll.
 	 */
 	let {
 		templateId,
@@ -21,4 +21,4 @@
 	const model = $derived(toRenderModel(meta.kind === 'creative' ? sampleCvCreative : sampleCvAts));
 </script>
 
-<TemplateThumbnail {meta} {model} {loadingLabel} {errorLabel} />
+<TemplateThumbnail {meta} {model} {loadingLabel} {errorLabel} eager />

@@ -142,6 +142,8 @@ test('content pages fit a 320px phone and keep actions easy to tap', async ({ pa
 		const targets = await page.locator('button:visible, a:visible').evaluateAll((elements) =>
 			elements
 				.filter((element) => element.getAttribute('href') !== '#main')
+				// Template previews show a sample CV page: inert, so its links cannot be tapped.
+				.filter((element) => !element.closest('[inert]'))
 				.map((element) => {
 					const bounds = element.getBoundingClientRect();
 					const selector = `${element.tagName.toLowerCase()}${element.id ? `#${element.id}` : ''}`;

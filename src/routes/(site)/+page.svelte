@@ -23,6 +23,12 @@
 	let returning = $state(false);
 	// Template pages: fixtures + render + templates load after hydration (landing JS budget).
 	let Preview = $state<typeof import('#lib/ui/home/TemplatePreview.svelte').default>();
+	/**
+	 * How many template pages of the shown kind are rendered. A full A4 template is a heavy render,
+	 * so they are added one per idle period after load instead of when scrolled into view: a scroll
+	 * on a slow phone never waits for one.
+	 */
+	let rendered = $state(0);
 
 	let fileInput = $state<HTMLInputElement>();
 	let uploading = $state(false);
@@ -43,9 +49,20 @@
 
 	onMount(() => {
 		let active = true;
+		const idle = (next: () => void) =>
+			'requestIdleCallback' in window
+				? requestIdleCallback(next, { timeout: 1_000 })
+				: setTimeout(next, 50);
+		const renderNext = () => {
+			if (!active) return;
+			rendered += 1;
+			if (rendered < TEMPLATE_IDS.ats.length) idle(renderNext);
+		};
 		import('#lib/ui/home/TemplatePreview.svelte').then(
 			(module) => {
-				if (active) Preview = module.default;
+				if (!active) return;
+				Preview = module.default;
+				idle(renderNext);
 			},
 			() => {}
 		);
@@ -119,11 +136,11 @@
 				{t(kind === 'ats' ? 'landing.kindAtsNote' : 'landing.kindCreativeNote')}
 			</p>
 			<ul class="templates">
-				{#each TEMPLATE_IDS[kind] as id (id)}
+				{#each TEMPLATE_IDS[kind] as id, index (id)}
 					{@const name = t(`landing.tpl.${id}.name` as MessageKey)}
 					<li class="template">
 						<div class="paper">
-							{#if Preview}<Preview
+							{#if Preview && index < rendered}<Preview
 									templateId={id}
 									loadingLabel={t('landing.previewLoading')}
 									errorLabel={t('landing.previewError')}
