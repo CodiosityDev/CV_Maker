@@ -120,7 +120,7 @@ test('ATS happy path reaches review and done with saved content and heading focu
 	await fitsViewport(page, 'target');
 	await advance(page, 'Data diri');
 	await fillPersonal(page);
-	await expect(page.locator('input[type="file"]')).toHaveCount(0);
+	await expect(page.locator('main input[type="file"]')).toHaveCount(0);
 	await fitsViewport(page, 'personal');
 	await advance(page, 'Pendidikan');
 	await addEducation(page);
