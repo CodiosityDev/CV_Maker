@@ -14,12 +14,18 @@
 	import type { Guidance } from '#lib/core/content/index.ts';
 	import { formatDateRange } from '#lib/core/render/index.ts';
 	import { defaultScoreScale, isSchoolLevel } from '#lib/core/education/index.ts';
+	import {
+		canTransferEntry,
+		transferEntry,
+		type TransferSection
+	} from '#lib/core/collections/transfer.ts';
 	import { suggest, type SuggestField, type SuggestionData } from '#lib/core/suggest/index.ts';
 	import { t } from '#lib/i18n/index.svelte.ts';
 	import Input from '../Input.svelte';
 	import Autocomplete from '../Autocomplete.svelte';
 	import Textarea from '../Textarea.svelte';
 	import Select from '../Select.svelte';
+	import Checkbox from '../Checkbox.svelte';
 	import ListEditor from '../ListEditor.svelte';
 	import MonthPicker from '../MonthPicker.svelte';
 	import DateRangeFields from './DateRangeFields.svelte';
@@ -83,6 +89,25 @@
 			{ coalesceKey: `${section}.${id}.${field}${operation === 'structure' ? `.${newId()}` : ''}` }
 		);
 	}
+	function moveEntry(source: TransferSection, id: string): boolean {
+		if (!canTransferEntry(store.cv, source, id)) return false;
+		let moved = false;
+		store.update(
+			(draft) => {
+				moved = transferEntry(draft, source, id);
+			},
+			{ coalesceKey: `transfer.${source}.${id}.${newId()}` }
+		);
+		return moved;
+	}
+	function transferMessage(destination: TransferSection): string {
+		return t(
+			store.cv.layout.hidden.includes(destination)
+				? 'wizard.transfer.movedHidden'
+				: 'wizard.transfer.moved',
+			{ destination: t(`wizard.transfer.${destination}`) }
+		);
+	}
 	const editedScoreScales: Record<string, string[] | undefined> = Object.create(null);
 	function editEducationDegree(id: string, degree: string) {
 		editItem('education', id, 'degree', (entry) => {
@@ -143,7 +168,11 @@
 			case 'languages': {
 				const value = entry as CVDocument['languages'][number];
 				title = value.name.trim()
-					? join(value.name, t(`wizard.languageLevels.${value.level}`), value.score)
+					? join(
+							value.name,
+							value.level ? t(`wizard.languageLevels.${value.level}`) : undefined,
+							value.score
+						)
 					: '';
 				break;
 			}
@@ -173,9 +202,10 @@
 	const experienceOptions = $derived(
 		EXPERIENCE_TYPES.map((value) => ({ value, label: t(`wizard.experienceTypes.${value}`) }))
 	);
-	const languageOptions = $derived(
-		LANGUAGE_LEVELS.map((value) => ({ value, label: t(`wizard.languageLevels.${value}`) }))
-	);
+	const languageOptions = $derived([
+		{ value: '', label: t('wizard.presentation.noLanguageLevel') },
+		...LANGUAGE_LEVELS.map((value) => ({ value, label: t(`wizard.languageLevels.${value}`) }))
+	]);
 </script>
 
 <div class="collection-steps" class:bullet-step={step !== 'skills'}>
@@ -306,6 +336,16 @@
 			getKey={(entry) => entry.id}
 			getSummary={(entry) => itemSummary('experience', entry)}
 			emptyMessage={t('wizard.emptyLists.experience')}
+			transfer={{
+				label: t('wizard.transfer.toOrganizations'),
+				message: transferMessage('organizations'),
+				disabled: store.cv.organizations.length >= LIMITS.itemsPerSection,
+				disabledHint: t('wizard.transfer.full', {
+					destination: t('wizard.transfer.organizations'),
+					max: LIMITS.itemsPerSection
+				}),
+				onTransfer: (entry) => moveEntry('experience', entry.id)
+			}}
 			onUndo={() => store.undo()}
 			undoRevision={`${store.cv.updatedAt}:${store.externalChange}`}
 			showHeading={false}
@@ -404,6 +444,16 @@
 			getKey={(entry) => entry.id}
 			getSummary={(entry) => itemSummary('organizations', entry)}
 			emptyMessage={t('wizard.emptyLists.organizations')}
+			transfer={{
+				label: t('wizard.transfer.toExperience'),
+				message: transferMessage('experience'),
+				disabled: store.cv.experience.length >= LIMITS.itemsPerSection,
+				disabledHint: t('wizard.transfer.full', {
+					destination: t('wizard.transfer.experience'),
+					max: LIMITS.itemsPerSection
+				}),
+				onTransfer: (entry) => moveEntry('organizations', entry.id)
+			}}
 			onUndo={() => store.undo()}
 			undoRevision={`${store.cv.updatedAt}:${store.externalChange}`}
 			showHeading={false}
@@ -569,6 +619,42 @@
 	{:else if step === 'skills'}
 		<div class="skills-sections">
 			{#if !skillSection || skillSection === 'skills'}
+				<div class="skill-display">
+					<Select
+						id="skills.display"
+						label={t('wizard.presentation.skillsStyle')}
+						options={[
+							{ value: 'inline', label: t('wizard.presentation.skillsInline') },
+							{ value: 'bullets', label: t('wizard.presentation.skillsBullets') }
+						]}
+						hint={t('wizard.presentation.skillsStyleHint')}
+						bind:value={
+							() => store.cv.layout.skillsStyle ?? 'inline',
+							(value) =>
+								store.update(
+									(draft) => {
+										draft.layout.skillsStyle = value as 'inline' | 'bullets';
+									},
+									{ coalesceKey: `layout.skillsStyle.${newId()}` }
+								)
+						}
+					/>
+					<Checkbox
+						id="skills.showLabels"
+						label={t('wizard.presentation.showSkillLabels')}
+						hint={t('wizard.presentation.skillLabelsHint')}
+						bind:checked={
+							() => store.cv.layout.showSkillLabels !== false,
+							(value) =>
+								store.update(
+									(draft) => {
+										draft.layout.showSkillLabels = value;
+									},
+									{ coalesceKey: `layout.showSkillLabels.${newId()}` }
+								)
+						}
+					/>
+				</div>
 				{#if suggestionsData}<SkillRecommendations {store} data={suggestionsData} {onTarget} />{/if}
 				<AiAssist {store} task="skills" deferLoad={deferAi} />
 				{#each ['hard', 'soft', 'tools'] as field (field)}
@@ -606,7 +692,6 @@
 					onAdd={(): CVDocument['languages'][number] => ({
 						id: newId(),
 						name: '',
-						level: 'basic',
 						score: ''
 					})}
 				>
@@ -631,11 +716,12 @@
 								id={`languages.${entry.id}.level`}
 								label={t('wizard.fields.level')}
 								options={languageOptions}
+								hint={t('wizard.presentation.languageLevelHint')}
 								bind:value={
-									() => entry.level,
+									() => entry.level ?? '',
 									(value) =>
 										editItem('languages', entry.id, 'level', (draft) => {
-											draft.level = value as LanguageLevel;
+											draft.level = value ? (value as LanguageLevel) : undefined;
 										})
 								}
 							/>
@@ -801,6 +887,11 @@
 	.skills-sections {
 		display: grid;
 		gap: 2rem;
+		min-width: 0;
+	}
+	.skill-display {
+		display: grid;
+		gap: 0.75rem;
 		min-width: 0;
 	}
 	.error {

@@ -12,6 +12,7 @@
 	import Autocomplete from '../Autocomplete.svelte';
 	import ListEditor from '../ListEditor.svelte';
 	import Button from '../Button.svelte';
+	import Checkbox from '../Checkbox.svelte';
 	import AiAssist from '../AiAssist.svelte';
 
 	let {
@@ -179,6 +180,21 @@
 			bind:value={() => store.cv.personal.province ?? '', (value) => set('province', value)}
 		/>
 	</div>
+	<Checkbox
+		id="personal.links.showLabels"
+		label={t('wizard.presentation.showLinkLabels')}
+		hint={t('wizard.presentation.linkLabelsHint')}
+		bind:checked={
+			() => store.cv.layout.showLinkLabels !== false,
+			(value) =>
+				store.update(
+					(draft) => {
+						draft.layout.showLinkLabels = value;
+					},
+					{ coalesceKey: `layout.showLinkLabels.${newId()}` }
+				)
+		}
+	/>
 	<ListEditor
 		label={t('wizard.fields.links')}
 		getKey={(link) => link.id}

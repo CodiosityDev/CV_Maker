@@ -66,6 +66,7 @@ export type RenderSection =
 			type: 'skills';
 			key: 'skills';
 			title: string;
+			style: 'inline' | 'bullets';
 			groups: { key: keyof SkillGroups; label: string; items: string[] }[];
 	  };
 
@@ -217,7 +218,9 @@ function buildEntries(
 				.map((l) => ({
 					id: l.id,
 					title: trim(l.name),
-					subtitle: [labels.languageLevel[l.level], opt(l.score)].filter(Boolean).join(' · '),
+					subtitle: [l.level ? labels.languageLevel[l.level] : undefined, opt(l.score)]
+						.filter(Boolean)
+						.join(' · '),
 					meta: [],
 					bullets: []
 				}))
@@ -271,12 +274,18 @@ function buildSection(
 		const groups = (['hard', 'soft', 'tools'] as const)
 			.map((group) => ({
 				key: group,
-				label: labels.skillGroups[group],
+				label: cv.layout.showSkillLabels === false ? '' : labels.skillGroups[group],
 				items: cleanList(cv.skills[group])
 			}))
 			.filter((group) => group.items.length > 0);
 		return groups.length
-			? { type: 'skills', key, title: title ?? labels.sections.skills, groups }
+			? {
+					type: 'skills',
+					key,
+					title: title ?? labels.sections.skills,
+					style: cv.layout.skillsStyle ?? 'inline',
+					groups
+				}
 			: null;
 	}
 
@@ -343,7 +352,8 @@ export function toRenderModel(cv: CVDocument, options: RenderOptions = {}): Rend
 			location: [opt(p.city), opt(p.province)].filter(Boolean).join(', ') || undefined,
 			links: p.links
 				.map((link) => makeLink(link.url, link.label))
-				.filter((link): link is RenderLink => link !== undefined),
+				.filter((link): link is RenderLink => link !== undefined)
+				.map((link) => (cv.layout.showLinkLabels === false ? { ...link, label: '' } : link)),
 			photoUrl: cv.kind === 'creative' ? options.photoUrl : undefined
 		},
 		sections,

@@ -32,7 +32,11 @@
 			{#if model.personal.email || model.personal.phone || model.personal.location || index > 0}
 				<span aria-hidden="true"> · </span>
 			{/if}
-			<span>{link.label}: <a href={link.href} rel="noopener noreferrer">{link.display}</a></span>
+			<span
+				>{#if link.label}{`${link.label}: `}{/if}<a href={link.href} rel="noopener noreferrer"
+					>{link.display}</a
+				></span
+			>
 		{/each}
 	</p>
 
@@ -84,15 +88,32 @@
 					</div>
 				{/each}
 			{:else if section.type === 'skills'}
-				<p class="skills">
-					{#each section.groups as group, index (group.key)}
-						{#if index > 0}<span aria-hidden="true"> · </span>{/if}
-						<span
-							><strong><ForeignText text={`${group.label}:`} matcher={model.foreign} /></strong
-							><ForeignText text={` ${group.items.join(', ')}`} matcher={model.foreign} /></span
-						>
+				{#if section.style === 'bullets'}
+					{#each section.groups as group (group.key)}
+						<div class="skill-group">
+							{#if group.label}<strong
+									><ForeignText text={`${group.label}:`} matcher={model.foreign} /></strong
+								>{/if}
+							<ul>
+								{#each group.items as item, index (index)}<li>
+										<ForeignText text={item} matcher={model.foreign} />
+									</li>{/each}
+							</ul>
+						</div>
 					{/each}
-				</p>
+				{:else}<p class="skills">
+						{#each section.groups as group, index (group.key)}
+							{#if index > 0}<span aria-hidden="true"> · </span>{/if}
+							<span
+								>{#if group.label}<strong
+										><ForeignText text={`${group.label}:`} matcher={model.foreign} /></strong
+									>{/if}<ForeignText
+									text={`${group.label ? ' ' : ''}${group.items.join(', ')}`}
+									matcher={model.foreign}
+								/></span
+							>
+						{/each}
+					</p>{/if}
 			{/if}
 		</section>
 	{/each}
@@ -176,6 +197,9 @@
 		widows: 3;
 	}
 	.paragraph + .paragraph {
+		margin-top: 1mm;
+	}
+	.skill-group + .skill-group {
 		margin-top: 1mm;
 	}
 	ul {

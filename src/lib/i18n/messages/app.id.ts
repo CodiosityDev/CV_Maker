@@ -639,6 +639,30 @@ export const appId = {
 			contract: 'Kontrak',
 			volunteer: 'Relawan'
 		},
+		transfer: {
+			toOrganizations: 'Pindahkan ke Organisasi',
+			toExperience: 'Pindahkan ke Pengalaman kerja',
+			organizations: 'Organisasi',
+			experience: 'Pengalaman kerja',
+			moved: 'Dipindahkan ke {destination}.',
+			movedHidden: 'Dipindahkan ke {destination}. Bagian tujuan sedang disembunyikan di CV.',
+			full: '{destination} sudah berisi {max} entri. Hapus atau pindahkan satu entri terlebih dahulu.'
+		},
+		presentation: {
+			skillsStyle: 'Tampilan skill di CV',
+			skillsInline: 'Sejajar, dipisahkan koma',
+			skillsBullets: 'Bullet ke bawah',
+			skillsStyleHint: 'Berlaku untuk semua kelompok skill di CV.',
+			showSkillLabels: 'Tampilkan nama kelompok skill',
+			skillLabelsHint:
+				'Contoh: Keahlian teknis, Soft skill, dan Tools & software. Nama kelompok tetap terlihat di sini untuk memudahkan pengisian.',
+			showLinkLabels: 'Tampilkan nama tautan di CV',
+			linkLabelsHint:
+				'Contoh: LinkedIn atau GitHub. Jika dimatikan, semua tautan tetap tampil sebagai alamat tanpa nama di depannya.',
+			noLanguageLevel: 'Tanpa tingkat kemampuan',
+			languageLevelHint:
+				'Opsional. Pilih Tanpa tingkat kemampuan jika tidak ingin mencantumkannya di CV.'
+		},
 		languageLevels: {
 			native: 'Bahasa ibu',
 			fluent: 'Fasih',

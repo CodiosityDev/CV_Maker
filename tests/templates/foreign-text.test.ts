@@ -115,6 +115,7 @@ function fieldModel(meta: TemplateMeta, editing = false): RenderModel {
 				type: 'skills',
 				key: 'skills',
 				title: 'teamwork',
+				style: 'inline',
 				groups: [
 					{
 						key: 'soft',

@@ -644,6 +644,29 @@ export const appEn: AppMessages = {
 			contract: 'Contract',
 			volunteer: 'Volunteer'
 		},
+		transfer: {
+			toOrganizations: 'Move to Organisations',
+			toExperience: 'Move to Work experience',
+			organizations: 'Organisations',
+			experience: 'Work experience',
+			moved: 'Moved to {destination}.',
+			movedHidden: 'Moved to {destination}. This section is currently hidden on the CV.',
+			full: '{destination} already has {max} entries. Remove or move one entry first.'
+		},
+		presentation: {
+			skillsStyle: 'Skill display on CV',
+			skillsInline: 'Inline, separated by commas',
+			skillsBullets: 'Vertical bullet list',
+			skillsStyleHint: 'Applies to every skill group on your CV.',
+			showSkillLabels: 'Show skill group names',
+			skillLabelsHint:
+				'For example: Technical skills, Soft skills, and Tools & software. Group names stay visible here to help you fill them in.',
+			showLinkLabels: 'Show link names on CV',
+			linkLabelsHint:
+				'For example: LinkedIn or GitHub. Turn this off to show all link addresses without names before them.',
+			noLanguageLevel: 'No proficiency level',
+			languageLevelHint: 'Optional. Choose No proficiency level to leave it off your CV.'
+		},
 		languageLevels: {
 			native: 'Native',
 			fluent: 'Fluent',

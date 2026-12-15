@@ -27,14 +27,19 @@ export function toPlainText(model: RenderModel): string {
 		p.location && `${model.labels.location}: ${p.location}`
 	].filter(Boolean);
 	if (contact.length) lines.push(contact.join(' | '));
-	for (const link of p.links) lines.push(`${link.label}: ${link.display}`);
+	for (const link of p.links) lines.push(`${link.label ? `${link.label}: ` : ''}${link.display}`);
 
 	for (const section of model.sections) {
 		lines.push('', section.title.toUpperCase());
 		if (section.type === 'text') {
 			lines.push(...section.paragraphs);
 		} else if (section.type === 'skills') {
-			for (const group of section.groups) lines.push(`${group.label}: ${group.items.join(', ')}`);
+			for (const group of section.groups) {
+				if (section.style === 'bullets') {
+					if (group.label) lines.push(`${group.label}:`);
+					lines.push(...group.items.map((item) => `- ${item}`));
+				} else lines.push(`${group.label ? `${group.label}: ` : ''}${group.items.join(', ')}`);
+			}
 		} else {
 			section.entries.forEach((entry, index) => {
 				if (index > 0) lines.push('');

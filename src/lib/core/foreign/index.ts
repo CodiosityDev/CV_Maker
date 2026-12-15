@@ -290,10 +290,13 @@ function cvTexts(cv: CVDocument): string[] {
 	for (const o of cv.organizations) out.push(o.role, ...o.bullets);
 	for (const p of cv.projects) out.push(p.role ?? '', ...p.bullets);
 	for (const a of cv.awards) out.push(a.title, a.description ?? '');
-	for (const l of cv.languages) out.push(labels.languageLevel[l.level], l.score ?? '');
+	for (const l of cv.languages)
+		out.push(l.level ? labels.languageLevel[l.level] : '', l.score ?? '');
 	for (const group of ['hard', 'soft', 'tools'] as const)
-		if (cv.skills[group].some((item) => item.trim()))
-			out.push(labels.skillGroups[group], ...cv.skills[group]);
+		if (cv.skills[group].some((item) => item.trim())) {
+			if (cv.layout.showSkillLabels !== false) out.push(labels.skillGroups[group]);
+			out.push(...cv.skills[group]);
+		}
 	for (const s of cv.custom)
 		for (const i of s.items) out.push(i.title, i.subtitle ?? '', ...i.bullets);
 	return out.filter((text) => text.trim().length > 0);

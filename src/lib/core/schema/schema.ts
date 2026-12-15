@@ -188,7 +188,16 @@ const organizationSchema = v.object({
 	name: text(LIMITS.title),
 	role: text(LIMITS.title),
 	dates: dateRange,
-	bullets
+	bullets,
+	experienceDetails: v.fallback(
+		v.optional(
+			v.object({
+				type: v.fallback(v.picklist(EXPERIENCE_TYPES), 'volunteer'),
+				location: optText(LIMITS.short)
+			})
+		),
+		undefined
+	)
 });
 
 const projectSchema = v.object({
@@ -212,7 +221,7 @@ const skillsSchema = v.fallback(
 const languageSchema = v.object({
 	id: itemId,
 	name: text(LIMITS.short),
-	level: v.fallback(v.picklist(LANGUAGE_LEVELS), 'intermediate'),
+	level: v.fallback(v.optional(v.picklist(LANGUAGE_LEVELS)), undefined),
 	score: optText(LIMITS.short)
 });
 
@@ -278,7 +287,10 @@ const layoutSchema = v.fallback(
 	v.object({
 		order: v.fallback(v.array(v.unknown()), []),
 		hidden: v.fallback(v.array(v.unknown()), []),
-		customTitles: v.fallback(v.record(v.string(), v.unknown()), {})
+		customTitles: v.fallback(v.record(v.string(), v.unknown()), {}),
+		skillsStyle: v.fallback(v.optional(v.picklist(['inline', 'bullets'])), undefined),
+		showSkillLabels: v.fallback(v.optional(v.boolean()), undefined),
+		showLinkLabels: v.fallback(v.optional(v.boolean()), undefined)
 	}),
 	{ order: [], hidden: [], customTitles: {} }
 );
@@ -521,7 +533,14 @@ export function normalizeLayout(
 			if (cleaned) customTitles[key] = cleaned;
 		}
 	}
-	return { order, hidden, customTitles };
+	return {
+		order,
+		hidden,
+		customTitles,
+		...(layout.skillsStyle !== undefined ? { skillsStyle: layout.skillsStyle } : {}),
+		...(layout.showSkillLabels !== undefined ? { showSkillLabels: layout.showSkillLabels } : {}),
+		...(layout.showLinkLabels !== undefined ? { showLinkLabels: layout.showLinkLabels } : {})
+	};
 }
 
 /**
