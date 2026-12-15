@@ -243,6 +243,8 @@
 		box-sizing: border-box;
 		width: 210mm;
 		min-height: 297mm;
+		-webkit-box-decoration-break: clone;
+		box-decoration-break: clone;
 		background: #fff;
 		color: #1f1d3d;
 		font-family: 'Plus Jakarta Sans Variable', Arial, Helvetica, sans-serif;
@@ -293,6 +295,8 @@
 	}
 	.content {
 		padding: 7mm 18mm 16mm;
+		-webkit-box-decoration-break: clone;
+		box-decoration-break: clone;
 	}
 	.contact {
 		display: flex;

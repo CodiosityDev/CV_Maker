@@ -9,6 +9,7 @@ import { zlibSync } from 'fflate';
 import { createPdfLock, toHex } from './protect';
 import type { TrueTypeFont } from './truetype';
 import { HELVETICA_BOLD_WIDTHS, HELVETICA_WIDTHS } from './winansi';
+export { PAGE_HEIGHT_PX, PAGE_WIDTH_PX } from '../pagination';
 
 /** Standard (not embedded) fonts — metrics identical to Arial. */
 export type StandardFont =
@@ -88,8 +89,6 @@ export interface PdfInput {
 }
 
 /** A4 in CSS px (96 dpi) and PDF points. */
-export const PAGE_WIDTH_PX = (210 * 96) / 25.4;
-export const PAGE_HEIGHT_PX = (297 * 96) / 25.4;
 const PT = 0.75;
 const PAGE_WIDTH_PT = 595.28;
 const PAGE_HEIGHT_PT = 841.89;

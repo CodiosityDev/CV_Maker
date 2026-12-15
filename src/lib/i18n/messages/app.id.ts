@@ -774,6 +774,10 @@ export const appId = {
 		}
 	},
 	preview: {
+		pagesLabel: 'Halaman CV',
+		pageCount: 'Halaman {page} dari {total}',
+		previousPage: 'Halaman sebelumnya',
+		nextPage: 'Halaman berikutnya',
 		empty: 'Isi data diri untuk melihat preview.',
 		label: 'Preview CV',
 		loading: 'Menyiapkan preview…',

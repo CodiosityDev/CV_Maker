@@ -250,6 +250,8 @@
 		box-sizing: border-box;
 		width: 210mm;
 		min-height: 297mm;
+		-webkit-box-decoration-break: clone;
+		box-decoration-break: clone;
 		padding: 14mm;
 		background: #fff;
 		color: #1f1d3d;
@@ -280,6 +282,7 @@
 		background: var(--accent);
 		color: var(--accent-ink);
 		font-size: 9pt;
+		-webkit-box-decoration-break: clone;
 		box-decoration-break: clone;
 	}
 	.main-column {

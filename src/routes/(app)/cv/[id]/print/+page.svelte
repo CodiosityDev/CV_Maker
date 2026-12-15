@@ -9,6 +9,7 @@
 	import { resolveTemplate, type TemplateComponent } from '#lib/templates/registry.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Checkbox from '#lib/ui/Checkbox.svelte';
+	import PaginatedPaper from '#lib/ui/PaginatedPaper.svelte';
 	import { toast } from '#lib/ui/toast.svelte.ts';
 	import LetterOffer from '#lib/ui/letter/LetterOffer.svelte';
 	import { markCvDownloaded } from '#lib/ui/letter/offer.svelte.ts';
@@ -25,14 +26,6 @@
 	let loading = $state(true);
 	let failed = $state(false);
 	let retry = $state(0);
-	let viewport = $state<HTMLDivElement>();
-	let paper = $state<HTMLDivElement>();
-	let scale = $state(0);
-	let height = $state(0);
-	/** A4 width (210 mm) in CSS px. */
-	const PAGE_WIDTH_PX = (210 * 96) / 25.4;
-	/** Sharp text: CSS `zoom` where supported (see CvPreview), else `transform: scale()`. */
-	const useZoom = typeof CSS !== 'undefined' && CSS.supports('zoom', '0.5');
 	let originalTitle: string | undefined;
 	let titleTimer: ReturnType<typeof setTimeout> | undefined;
 	let removedId = $state<string>();
@@ -106,32 +99,6 @@
 			cancelled = true;
 			if (photoUrl) URL.revokeObjectURL(photoUrl);
 			photoUrl = undefined;
-		};
-	});
-
-	$effect(() => {
-		const frame = viewport;
-		const sheet = paper;
-		if (!frame || !sheet) return;
-		let request: number | undefined;
-		function measure() {
-			request = undefined;
-			if (!frame || !sheet || !frame.clientWidth) return;
-			const nextScale = Math.min(1, frame.clientWidth / PAGE_WIDTH_PX);
-			scale = nextScale;
-			if (!useZoom) height = sheet.offsetHeight * nextScale;
-		}
-		function schedule() {
-			if (request !== undefined) cancelAnimationFrame(request);
-			request = requestAnimationFrame(measure);
-		}
-		const observer = new ResizeObserver(schedule);
-		observer.observe(frame);
-		if (!useZoom) observer.observe(sheet);
-		measure();
-		return () => {
-			observer.disconnect();
-			if (request !== undefined) cancelAnimationFrame(request);
 		};
 	});
 
@@ -253,22 +220,8 @@
 				<Button variant="secondary" onclick={() => (retry += 1)}>{t('printPage.retry')}</Button>
 			</div>
 		{:else if Template && model}
-			<div
-				class="paper-viewport"
-				bind:this={viewport}
-				style:height={useZoom ? undefined : `${height}px`}
-				data-testid="print-viewport"
-			>
-				<div
-					class="paper"
-					bind:this={paper}
-					style:zoom={useZoom && scale ? scale : undefined}
-					style:transform={useZoom ? undefined : `scale(${scale})`}
-					style:visibility={scale ? undefined : 'hidden'}
-					data-testid="print-paper"
-				>
-					<Template {model} />
-				</div>
+			<div class="paper-viewport" data-testid="print-viewport">
+				<PaginatedPaper {Template} {model} paperTestId="print-paper" />
 			</div>
 		{/if}
 	{:else}
@@ -343,19 +296,6 @@
 		width: 100%;
 		max-width: 210mm;
 		margin-inline: auto;
-		overflow: hidden;
-		background: var(--color-paper);
-		outline: 1px solid var(--color-border);
-		box-shadow: var(--shadow-paper);
-	}
-	.paper {
-		--color-focus: var(--color-paper-focus);
-		color: var(--color-paper-ink);
-		color-scheme: light;
-		width: 210mm;
-		min-height: 297mm;
-		transform-origin: top left;
-		background: var(--color-paper);
 	}
 	.print-status,
 	.missing {
@@ -388,6 +328,7 @@
 		:global(.cv-print-route .app-notice),
 		:global(.cv-print-route .skip-link),
 		:global(.cv-print-route .toaster),
+		:global(.cv-print-route .print-lock),
 		.print-toolbar,
 		.print-note,
 		.print-guide,
@@ -409,13 +350,6 @@
 			overflow: visible;
 			border: 0;
 			outline: 0;
-			box-shadow: none;
-		}
-		.paper {
-			zoom: 1 !important;
-			transform: none !important;
-			visibility: visible !important;
-			border: 0;
 			box-shadow: none;
 		}
 	}
