@@ -12,7 +12,8 @@ import { toRenderModel } from '#lib/core/render/index.ts';
 import { assetRepo, backupRepo } from '#lib/core/storage/index.ts';
 import { downloadBlob } from '#lib/core/export/index.ts';
 import { resolveTemplate } from '#lib/templates/registry.ts';
-import { buildPdf, PAGE_HEIGHT_PX, PAGE_WIDTH_PX, type FontRef } from '#lib/core/pdf/document.ts';
+import { buildPdf, type FontRef } from '#lib/core/pdf/document.ts';
+import { PAGE_LAYOUT_STYLE, PAGE_WIDTH_PX } from '#lib/core/pagination/index.ts';
 import { capturePages, helveticaFont } from '#lib/core/pdf/capture.ts';
 import { parseTrueType, type TrueTypeFont } from '#lib/core/pdf/truetype.ts';
 import { encodeCvPayload } from '#lib/core/pdf/payload.ts';
@@ -62,7 +63,7 @@ export async function createCvPdf(
 	host.setAttribute('aria-hidden', 'true');
 	host.style.cssText = `position:fixed;left:-100000px;top:0;width:${PAGE_WIDTH_PX}px;pointer-events:none;contain:layout style;color-scheme:light;`;
 	const pages = document.createElement('div');
-	pages.style.cssText = `width:${PAGE_WIDTH_PX}px;height:${PAGE_HEIGHT_PX}px;column-width:${PAGE_WIDTH_PX}px;column-gap:0;column-fill:auto;background:#fff;color:#000;`;
+	pages.style.cssText = `${PAGE_LAYOUT_STYLE}background:#fff;color:#000;`;
 	host.append(pages);
 	document.body.append(host);
 	let component: ReturnType<typeof mount> | undefined;

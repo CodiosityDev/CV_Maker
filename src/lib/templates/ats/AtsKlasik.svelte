@@ -94,6 +94,8 @@
 		width: 210mm;
 		min-height: 297mm;
 		padding: 16mm 18mm;
+		-webkit-box-decoration-break: clone;
+		box-decoration-break: clone;
 		background: #fff;
 		color: #171717;
 		font-family: Arial, Helvetica, 'Liberation Sans', sans-serif;

@@ -775,6 +775,10 @@ export const appEn: AppMessages = {
 		}
 	},
 	preview: {
+		pagesLabel: 'CV pages',
+		pageCount: 'Page {page} of {total}',
+		previousPage: 'Previous page',
+		nextPage: 'Next page',
 		empty: 'Add personal details to see a preview.',
 		label: 'CV preview',
 		loading: 'Preparing preview…',

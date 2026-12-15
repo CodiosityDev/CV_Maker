@@ -10,17 +10,8 @@
  * the border radius), absolutely positioned empty ::before/::after dots, disc list markers, text,
  * and link areas. That is everything the CV templates use.
  */
-import {
-	PAGE_HEIGHT_PX,
-	PAGE_WIDTH_PX,
-	type Corners,
-	type DrawOp,
-	type FontRef,
-	type PdfImage,
-	type PdfPage,
-	type Rgb,
-	type Shape
-} from './document';
+import type { Corners, DrawOp, FontRef, PdfImage, PdfPage, Rgb, Shape } from './document';
+import { PAGE_HEIGHT_PX, PAGE_WIDTH_PX, pageCount } from '../pagination';
 import { winAnsiCode } from './winansi';
 
 /** Which embedded font file a text style needs (fonts not listed fall back to Helvetica). */
@@ -153,7 +144,7 @@ export async function capturePages(
 	pickFont: FontPicker
 ): Promise<CaptureResult> {
 	const origin = root.getBoundingClientRect();
-	const count = Math.max(1, Math.ceil(root.scrollWidth / PAGE_WIDTH_PX - 0.05));
+	const count = pageCount(root);
 	const pages: PdfPage[] = Array.from({ length: count }, () => ({ ops: [], links: [] }));
 	let unsupported = false;
 
@@ -381,11 +372,17 @@ export async function capturePages(
 		const shown = style.visibility !== 'hidden' && Number(style.opacity) > 0.01;
 		if (shown && element !== root) {
 			const rects = [...element.getClientRects()];
+			const cloned = style.boxDecorationBreak === 'clone';
 			let inner: Shape | undefined;
 			rects.forEach((rect, index) => {
 				const box = locate(rect);
 				if (!visible(box)) return;
-				const content = paintBox(style, box, index === 0, index === rects.length - 1);
+				const content = paintBox(
+					style,
+					box,
+					cloned || index === 0,
+					cloned || index === rects.length - 1
+				);
 				if (index === 0) inner = { ...content, x: box.x + (content.x - box.x), y: content.y };
 				if (element instanceof HTMLAnchorElement && /^(https?:|mailto:|tel:)/i.test(element.href))
 					pages[box.page]?.links.push({

@@ -124,6 +124,8 @@
 		box-sizing: border-box;
 		width: 210mm;
 		min-height: 297mm;
+		-webkit-box-decoration-break: clone;
+		box-decoration-break: clone;
 		padding: 10mm;
 		background: #fff;
 		color: #171717;
