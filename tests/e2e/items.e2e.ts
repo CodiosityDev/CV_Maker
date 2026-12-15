@@ -175,7 +175,7 @@ test('education, organisation, project, language, certificate, award and link ca
 			field: 'Nama',
 			role: 'combobox' as const,
 			value: 'Jepang',
-			summary: 'Jepang — Dasar'
+			summary: 'Jepang'
 		},
 		{
 			label: 'Sertifikasi & pelatihan',
@@ -198,6 +198,9 @@ test('education, organisation, project, language, certificate, award and link ca
 		await section.getByRole('button', { name: entry.add, exact: true }).click();
 		await expect(section.getByRole(entry.role, { name: entry.field, exact: true })).toBeFocused();
 		await section.getByRole(entry.role, { name: entry.field, exact: true }).fill(entry.value);
+		if (entry.label === 'Bahasa') {
+			await expect(section.getByLabel('Tingkat kemampuan', { exact: true })).toHaveValue('');
+		}
 		await expect(section.locator('.card-summary')).toHaveText(entry.summary);
 		await section.locator('.card-summary').click();
 		const field = section.getByRole(entry.role, {
