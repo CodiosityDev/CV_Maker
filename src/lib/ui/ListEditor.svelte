@@ -14,6 +14,13 @@
 		showHeading?: boolean;
 		onUndo?: () => void;
 		undoRevision?: string;
+		transfer?: {
+			label: string;
+			message: string;
+			disabled?: boolean;
+			disabledHint?: string;
+			onTransfer: (value: T) => boolean;
+		};
 		disabled?: boolean;
 		maxItems?: number;
 		class?: string;
@@ -30,6 +37,7 @@
 		showHeading = true,
 		onUndo,
 		undoRevision,
+		transfer,
 		disabled = false,
 		maxItems = Infinity,
 		class: className = ''
@@ -38,6 +46,7 @@
 	let announcement = $state('');
 	let expanded = $state<string[]>([]);
 	let initialized = false;
+	let alive = true;
 	let pendingUndo = $state<{ id: number; revision: string | undefined }>();
 
 	function key(value: T, index: number) {
@@ -64,6 +73,7 @@
 		}
 	});
 	onDestroy(() => {
+		alive = false;
 		if (pendingUndo) toast.dismiss(pendingUndo.id);
 	});
 
@@ -134,6 +144,35 @@
 			});
 			pendingUndo = { id, revision };
 		}
+		await focusItem(Math.min(index, items.length - 1));
+	}
+	async function transferItem(index: number) {
+		const action = transfer;
+		if (disabled || !action || action.disabled || index < 0 || index >= items.length) return;
+		const value = items[index] as T;
+		const movedKey = key(value, index);
+		closeMenu(index);
+		if (!action.onTransfer(value)) return;
+		announcement = action.message;
+		if (pendingUndo) toast.dismiss(pendingUndo.id);
+		await tick();
+		if (!alive) return;
+		const revision = undoRevision;
+		const id = toast.info(
+			action.message,
+			onUndo
+				? {
+						labelKey: 'ui.undo',
+						run: () => {
+							if (!alive || undoRevision !== revision) return;
+							onUndo?.();
+							expanded = [...expanded, movedKey];
+							void focusItem(index, true);
+						}
+					}
+				: undefined
+		);
+		pendingUndo = { id, revision };
 		await focusItem(Math.min(index, items.length - 1));
 	}
 	function toggleCard(event: Event, itemKey: string) {
@@ -208,6 +247,23 @@
 							disabled={disabled || index === items.length - 1}
 							onclick={() => move(index, 1)}>{t('ui.moveLater')}</button
 						>
+						{#if transfer}
+							<button
+								type="button"
+								class="transfer-button"
+								disabled={disabled || transfer.disabled}
+								aria-describedby={transfer.disabled && transfer.disabledHint
+									? `${uid}-transfer-limit-${index}`
+									: undefined}
+								onclick={() => transferItem(index)}>{transfer.label}</button
+							>
+							{#if transfer.disabled && transfer.disabledHint}<p
+									class="transfer-hint"
+									id={`${uid}-transfer-limit-${index}`}
+								>
+									{transfer.disabledHint}
+								</p>{/if}
+						{/if}
 						<button
 							type="button"
 							class="delete-button"
@@ -366,6 +422,17 @@
 	}
 	.menu-actions .delete-button {
 		color: var(--color-danger);
+	}
+	.menu-actions:has(.transfer-button) {
+		width: 16rem;
+		max-width: calc(100vw - 3rem);
+	}
+	.transfer-hint {
+		margin: 0;
+		padding: 0.25rem 0.75rem 0.5rem;
+		color: var(--color-text-muted);
+		font-size: 0.75rem;
+		line-height: 1.5;
 	}
 	svg {
 		width: 20px;

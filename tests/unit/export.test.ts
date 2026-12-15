@@ -61,6 +61,30 @@ describe('plain text export', () => {
 		expect(toPlainText(toRenderModel(emptyCvAts))).toBe('\n');
 	});
 
+	it('exports vertical skills without labels or stray colons', () => {
+		const cv = structuredClone(emptyCvAts);
+		cv.skills.hard = ['TypeScript', 'SQL'];
+		cv.personal.links = [{ id: 'link-github', label: 'GitHub', url: 'https://github.com/example' }];
+		cv.layout.skillsStyle = 'bullets';
+		cv.layout.showSkillLabels = false;
+		cv.layout.showLinkLabels = false;
+		expect(toPlainText(toRenderModel(cv))).toBe(
+			'github.com/example\n\nKEAHLIAN\n- TypeScript\n- SQL\n'
+		);
+	});
+
+	it('exports inline skills and bullet group headings with their selected labels', () => {
+		const cv = structuredClone(emptyCvAts);
+		cv.skills.hard = ['TypeScript', 'SQL'];
+		cv.layout.showSkillLabels = false;
+		expect(toPlainText(toRenderModel(cv))).toBe('KEAHLIAN\nTypeScript, SQL\n');
+		cv.layout.skillsStyle = 'bullets';
+		cv.layout.showSkillLabels = true;
+		expect(toPlainText(toRenderModel(cv))).toBe(
+			'KEAHLIAN\nKeahlian Teknis:\n- TypeScript\n- SQL\n'
+		);
+	});
+
 	it('is offered as a UTF-8 text file', async () => {
 		const blob = await exportTxt(toRenderModel(sampleCvCreative));
 		expect(blob.type).toBe('text/plain;charset=utf-8');
@@ -112,6 +136,25 @@ describe('docx export', () => {
 		expect(xml).toMatch(/<w:numPr>/);
 		expect(xml).not.toMatch(/<w:tbl>/); // no layout tables
 		expect(xml).not.toMatch(/<w:drawing>/); // no images
+	});
+
+	it('exports each skill as a real Word bullet and hides disabled labels', async () => {
+		const cv = structuredClone(emptyCvAts);
+		cv.skills.hard = ['TypeScript', 'SQL'];
+		cv.personal.links = [{ id: 'link-github', label: 'GitHub', url: 'https://github.com/example' }];
+		cv.layout.skillsStyle = 'bullets';
+		cv.layout.showSkillLabels = false;
+		cv.layout.showLinkLabels = false;
+		const xml = await documentXml(toRenderModel(cv));
+		const text = paragraphs(xml);
+		expect(text).toContain('github.com/example');
+		expect(text).not.toContain('GitHub: github.com/example');
+		expect(text).not.toContain('Keahlian Teknis:');
+		const bullets = [...xml.matchAll(/<w:p[ >][\s\S]*?<\/w:p>/g)].filter((p) =>
+			p[0].includes('<w:numPr>')
+		);
+		expect(bullets).toHaveLength(2);
+		expect(paragraphs(bullets.map((p) => p[0]).join(''))).toEqual(['TypeScript', 'SQL']);
 	});
 
 	it('escapes user text', async () => {

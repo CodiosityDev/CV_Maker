@@ -138,9 +138,46 @@ describe('loadCvDocument — lenient content', () => {
 		raw.theme.fontScale = 5;
 		expect(load(raw).theme.fontScale).toBe(1.1);
 	});
+
+	it('keeps languages without proficiency and preserves explicitly selected levels', () => {
+		const raw = clone(sampleCvAts);
+		raw.languages = [
+			{ id: 'english', name: 'English', score: 'IELTS 7.0' },
+			{ id: 'indonesian', name: 'Indonesian', level: 'native' }
+		];
+		const cv = load(JSON.parse(JSON.stringify(raw)));
+		expect(cv.languages[0]).toMatchObject({ name: 'English', score: 'IELTS 7.0' });
+		expect(cv.languages[0]?.level).toBeUndefined();
+		expect(cv.languages[1]?.level).toBe('native');
+	});
+
+	it('leaves unknown proficiency values unset instead of asserting a level', () => {
+		const raw = { ...clone(sampleCvAts), languages: [{ name: 'English', level: 'unspecified' }] };
+		expect(load(raw).languages[0]?.level).toBeUndefined();
+	});
 });
 
 describe('layout normalization', () => {
+	it('preserves presentation choices through a JSON backup round-trip', () => {
+		const raw = clone(sampleCvAts);
+		Object.assign(raw.layout, {
+			skillsStyle: 'bullets',
+			showSkillLabels: false,
+			showLinkLabels: false
+		});
+		expect(load(JSON.parse(JSON.stringify(raw))).layout).toEqual(raw.layout);
+	});
+
+	it('drops invalid presentation choices without changing the existing section layout', () => {
+		const raw = clone(sampleCvAts);
+		Object.assign(raw.layout, {
+			skillsStyle: 'html',
+			showSkillLabels: 'false',
+			showLinkLabels: 0
+		});
+		expect(load(raw).layout).toEqual(sampleCvAts.layout);
+	});
+
 	it('dedupes, removes unknown keys and appends missing sections', () => {
 		const raw = clone(sampleCvAts) as unknown as { layout: Record<string, unknown> };
 		raw.layout = {

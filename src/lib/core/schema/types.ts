@@ -96,6 +96,8 @@ export interface OrganizationItem {
 	role: string;
 	dates: DateRange;
 	bullets: string[];
+	/** Retained when moved from work experience; restored if the entry is moved back. */
+	experienceDetails?: Pick<ExperienceItem, 'type' | 'location'>;
 }
 
 export interface ProjectItem {
@@ -125,7 +127,8 @@ export type LanguageLevel = (typeof LANGUAGE_LEVELS)[number];
 export interface LanguageItem {
 	id: string;
 	name: string;
-	level: LanguageLevel;
+	/** Absent = show the language without a proficiency label. */
+	level?: LanguageLevel;
 	/** "TOEFL ITP 550" */
 	score?: string;
 }
@@ -331,6 +334,12 @@ export interface CVLayout {
 	order: SectionKey[];
 	hidden: SectionKey[];
 	customTitles: Partial<Record<SectionKey, string>>;
+	/** Absent = comma-separated skills, as in existing CVs. */
+	skillsStyle?: 'inline' | 'bullets';
+	/** Absent = show skill group labels. Content and grouping are always preserved. */
+	showSkillLabels?: boolean;
+	/** Absent = show the labels of personal links, such as GitHub. */
+	showLinkLabels?: boolean;
 }
 
 export interface CVDocument {

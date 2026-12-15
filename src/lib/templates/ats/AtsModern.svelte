@@ -25,7 +25,11 @@
 		{/if}
 		{#if model.personal.location}<p>{model.labels.location}: {model.personal.location}</p>{/if}
 		{#each model.personal.links as link, index (index)}
-			<p>{link.label}: <a href={link.href} rel="noopener noreferrer">{link.display}</a></p>
+			<p>
+				{#if link.label}{`${link.label}: `}{/if}<a href={link.href} rel="noopener noreferrer"
+					>{link.display}</a
+				>
+			</p>
 		{/each}
 	</div>
 
@@ -67,10 +71,21 @@
 				{/each}
 			{:else if section.type === 'skills'}
 				{#each section.groups as group (group.key)}
-					<p class="skill-group">
-						<strong><ForeignText text={`${group.label}:`} matcher={model.foreign} /></strong
-						><ForeignText text={` ${group.items.join(', ')}`} matcher={model.foreign} />
-					</p>
+					<div class="skill-group">
+						{#if group.label}<strong
+								><ForeignText text={`${group.label}:`} matcher={model.foreign} /></strong
+							>{/if}
+						{#if section.style === 'bullets'}
+							<ul>
+								{#each group.items as item, index (index)}<li>
+										<ForeignText text={item} matcher={model.foreign} />
+									</li>{/each}
+							</ul>
+						{:else}<ForeignText
+								text={`${group.label ? ' ' : ''}${group.items.join(', ')}`}
+								matcher={model.foreign}
+							/>{/if}
+					</div>
 				{/each}
 			{/if}
 		</section>

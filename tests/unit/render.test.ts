@@ -119,4 +119,52 @@ describe('toRenderModel', () => {
 		expect(model.sections[1]?.title).toBe('Education');
 		expect(model.labels.present).toBe('Present');
 	});
+
+	it('defaults to comma-separated skills with group and link labels', () => {
+		const model = toRenderModel(sampleCvAts);
+		const skills = model.sections.find((section) => section.type === 'skills');
+		expect(skills?.style).toBe('inline');
+		expect(skills?.groups.every((group) => group.label.length > 0)).toBe(true);
+		expect(model.personal.links.every((link) => link.label.length > 0)).toBe(true);
+	});
+
+	it('hides presentation labels without losing skills, URLs or saved labels', () => {
+		const cv = clone(sampleCvAts);
+		cv.layout.skillsStyle = 'bullets';
+		cv.layout.showSkillLabels = false;
+		cv.layout.showLinkLabels = false;
+		const before = clone(cv);
+		const model = toRenderModel(cv);
+		const skills = model.sections.find((section) => section.type === 'skills');
+		expect(skills?.style).toBe('bullets');
+		expect(skills?.groups.every((group) => group.label === '')).toBe(true);
+		expect(skills?.groups.flatMap((group) => group.items)).toEqual([
+			...cv.skills.hard,
+			...cv.skills.soft,
+			...cv.skills.tools
+		]);
+		expect(model.personal.links).toHaveLength(cv.personal.links.length);
+		for (const link of model.personal.links) {
+			expect(link.label).toBe('');
+			expect(link.href).toMatch(/^https:/);
+			expect(link.display).not.toBe('');
+		}
+		expect(cv).toEqual(before);
+	});
+
+	it('renders a language with no proficiency, with or without a test score', () => {
+		const cv = clone(sampleCvAts);
+		cv.languages = [
+			{ id: 'english', name: 'English' },
+			{ id: 'japanese', name: 'Japanese', score: 'JLPT N2' },
+			{ id: 'indonesian', name: 'Indonesian', level: 'native' }
+		];
+		const languages = toRenderModel(cv).sections.find((section) => section.key === 'languages');
+		if (languages?.type !== 'entries') throw new Error('expected language entries');
+		expect(languages.entries.map((entry) => [entry.title, entry.subtitle])).toEqual([
+			['English', ''],
+			['Japanese', 'JLPT N2'],
+			['Indonesian', 'Bahasa Ibu']
+		]);
+	});
 });

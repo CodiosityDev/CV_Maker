@@ -87,7 +87,8 @@ export async function toDocx(model: RenderModel): Promise<Blob> {
 	if (p.email) children.push(line(`${model.labels.email}: ${p.email}`));
 	if (p.phone) children.push(line(`${model.labels.phone}: ${p.phone}`));
 	if (p.location) children.push(line(`${model.labels.location}: ${p.location}`));
-	for (const link of p.links) children.push(line(`${link.label}: ${link.display}`));
+	for (const link of p.links)
+		children.push(line(`${link.label ? `${link.label}: ` : ''}${link.display}`));
 
 	for (const section of model.sections) {
 		children.push(
@@ -104,15 +105,27 @@ export async function toDocx(model: RenderModel): Promise<Blob> {
 				children.push(contentLine(paragraph, foreign, { after: 60 }));
 		} else if (section.type === 'skills') {
 			for (const group of section.groups) {
-				children.push(
-					new Paragraph({
-						children: [
-							...content(`${group.label}: `, foreign, { bold: true }),
-							...content(group.items.join(', '), foreign)
-						],
-						spacing: { after: 40 }
-					})
-				);
+				if (section.style === 'bullets') {
+					if (group.label) children.push(contentLine(`${group.label}:`, foreign, { bold: true }));
+					for (const item of group.items)
+						children.push(
+							new Paragraph({
+								bullet: { level: 0 },
+								children: content(item, foreign),
+								spacing: { after: 20 }
+							})
+						);
+				} else {
+					children.push(
+						new Paragraph({
+							children: [
+								...(group.label ? content(`${group.label}: `, foreign, { bold: true }) : []),
+								...content(group.items.join(', '), foreign)
+							],
+							spacing: { after: 40 }
+						})
+					);
+				}
 			}
 		} else {
 			for (const entry of section.entries) children.push(...entryParagraphs(entry, foreign));

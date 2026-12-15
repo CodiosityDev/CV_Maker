@@ -161,14 +161,25 @@
 			{/each}
 		{:else if section.type === 'skills'}
 			{#each section.groups as group (group.key)}
-				<p
+				<div
 					class="skill-group"
 					data-form-field={form(`skills.${group.key}`)}
 					data-form-section={form('skills')}
 				>
-					<strong><ForeignText text={`${group.label}:`} matcher={model.foreign} /></strong
-					><ForeignText text={` ${group.items.join(', ')}`} matcher={model.foreign} />
-				</p>
+					{#if group.label}<strong
+							><ForeignText text={`${group.label}:`} matcher={model.foreign} /></strong
+						>{/if}
+					{#if section.style === 'bullets'}
+						<ul>
+							{#each group.items as item, index (index)}<li>
+									<ForeignText text={item} matcher={model.foreign} />
+								</li>{/each}
+						</ul>
+					{:else}<ForeignText
+							text={`${group.label ? ' ' : ''}${group.items.join(', ')}`}
+							matcher={model.foreign}
+						/>{/if}
+				</div>
 			{/each}
 		{/if}
 	</section>
@@ -212,7 +223,7 @@
 						data-form-section={form('personal')}
 						data-form-link={form(link.href)}
 					>
-						<strong>{link.label}:</strong>
+						{#if link.label}<strong>{`${link.label}: `}</strong>{/if}
 						<a href={link.href} rel="noopener noreferrer">{link.display}</a>
 					</p>
 				{/each}

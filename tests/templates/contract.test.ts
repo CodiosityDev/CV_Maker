@@ -154,6 +154,61 @@ describe('all template sources', () => {
 
 for (const meta of TEMPLATES) {
 	describe(`template ${meta.id} (${meta.kind}) — rendering`, () => {
+		it('separates each visible link label from its URL with an actual space', async () => {
+			const cv = asKind(emptyCvAts, meta.kind);
+			cv.personal.links = [
+				{ id: 'link-github', label: 'GitHub', url: 'https://github.com/example' }
+			];
+			const html = await renderTemplate(meta, toRenderModel(cv));
+			// Removing tags must not manufacture whitespace between the label and anchor text.
+			const visible = squash(decode(html.replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]+>/g, '')));
+			expect(visible).toContain('GitHub: github.com/example');
+			expect(visible).not.toContain('GitHub:github.com/example');
+		});
+
+		it('renders skills as individual bullets with optional labels and safe link text', async () => {
+			const cv = asKind(emptyCvAts, meta.kind);
+			cv.personal.links = [
+				{ id: 'link-github', label: 'GitHub', url: 'https://github.com/example' }
+			];
+			cv.skills = { hard: ['TypeScript', 'SQL'], soft: ['Teamwork'], tools: ['Git'] };
+			cv.layout.skillsStyle = 'bullets';
+			cv.layout.showSkillLabels = false;
+			cv.layout.showLinkLabels = false;
+			const model = toRenderModel(cv, { editing: meta.kind === 'creative' });
+			const html = await renderTemplate(meta, model);
+			expect(tagTexts(html, 'li')).toEqual(['TypeScript', 'SQL', 'Teamwork', 'Git']);
+			expect(textOf(html)).not.toContain('Keahlian Teknis:');
+			expect(textOf(html)).not.toContain('GitHub:');
+			expect(textOf(html)).not.toMatch(/(?:^|\s):(?:\s|$)/);
+			expect(html).toMatch(/href="https:\/\/github\.com\/example"/);
+			expect(textOf(html)).toContain('github.com/example');
+			if (meta.kind === 'creative') {
+				for (const group of ['hard', 'soft', 'tools'])
+					expect(html).toContain(`data-form-field="skills.${group}"`);
+			}
+		});
+
+		it('keeps inline skills readable when group labels are hidden', async () => {
+			const cv = asKind(emptyCvAts, meta.kind);
+			cv.skills.hard = ['TypeScript', 'SQL'];
+			cv.layout.showSkillLabels = false;
+			const html = await renderTemplate(meta, toRenderModel(cv));
+			expect(textOf(html)).toContain('TypeScript, SQL');
+			expect(textOf(html)).not.toContain('Keahlian Teknis:');
+			expect(textOf(html)).not.toMatch(/(?:^|\s):(?:\s|$)/);
+			expect(tagTexts(html, 'li')).toEqual([]);
+		});
+
+		it('shows group labels above vertical skill lists when enabled', async () => {
+			const cv = asKind(emptyCvAts, meta.kind);
+			cv.skills.hard = ['SQL'];
+			cv.layout.skillsStyle = 'bullets';
+			const html = await renderTemplate(meta, toRenderModel(cv));
+			expect(textOf(html)).toContain('Keahlian Teknis: SQL');
+			expect(tagTexts(html, 'li')).toEqual(['SQL']);
+		});
+
 		for (const [label, cv] of fixturesFor(meta.kind)) {
 			it(`renders ${label} with exactly one <h1> and safe links`, async () => {
 				const model = toRenderModel(cv, { photoUrl: 'blob:http://localhost/photo' });
