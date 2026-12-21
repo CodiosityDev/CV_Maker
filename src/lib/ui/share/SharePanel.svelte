@@ -233,9 +233,9 @@
 		<p class="notice">{t('account.unverifiedNotice')}</p>
 		<div class="actions">
 			{#if resent}<p role="status">{t('account.resent')}</p>
-			{:else}<Button variant="secondary" loading={busy} onclick={resend}
-					>{t('account.resend')}</Button
-				>{/if}
+			{:else}<Button variant="secondary" loading={busy} onclick={resend}>
+					{t('account.resend')}
+				</Button>{/if}
 		</div>
 	{:else}
 		<form
@@ -323,12 +323,12 @@
 				<div class="password-set">
 					<p>{t('share.passwordSet')}</p>
 					<div class="actions">
-						<Button variant="secondary" size="sm" onclick={() => (changingPassword = true)}
-							>{t('share.passwordChange')}</Button
-						>
-						<Button variant="ghost" size="sm" onclick={() => (removePassword = true)}
-							>{t('share.passwordRemove')}</Button
-						>
+						<Button variant="secondary" size="sm" onclick={() => (changingPassword = true)}>
+							{t('share.passwordChange')}
+						</Button>
+						<Button variant="ghost" size="sm" onclick={() => (removePassword = true)}>
+							{t('share.passwordRemove')}
+						</Button>
 					</div>
 				</div>
 			{:else if !removePassword}
@@ -362,9 +362,9 @@
 				<Input label={t('share.linkLabel')} value={link} readonly />
 				<div class="actions">
 					<Button variant="secondary" onclick={copy}>{t('share.copy')}</Button>
-					<Button variant="ghost" href={link} target="_blank" rel="noopener noreferrer"
-						>{t('share.openLink')}</Button
-					>
+					<Button variant="ghost" href={link} target="_blank" rel="noopener noreferrer">
+						{t('share.openLink')}
+					</Button>
 				</div>
 				<p class="hint">{t('share.views', { count: info.viewCount })}</p>
 			</div>
@@ -377,26 +377,29 @@
 						{t(confirming === 'rotate' ? 'share.rotateConfirm' : 'share.removeConfirm')}
 					</p>
 					<div class="actions">
-						<Button variant={confirming === 'remove' ? 'danger' : 'primary'} onclick={confirmAction}
-							>{t(confirming === 'rotate' ? 'share.rotate' : 'share.remove')}</Button
+						<Button
+							variant={confirming === 'remove' ? 'danger' : 'primary'}
+							onclick={confirmAction}
 						>
-						<Button variant="ghost" onclick={() => (confirming = undefined)}
-							>{t('common.cancel')}</Button
-						>
+							{t(confirming === 'rotate' ? 'share.rotate' : 'share.remove')}
+						</Button>
+						<Button variant="ghost" onclick={() => (confirming = undefined)}>
+							{t('common.cancel')}
+						</Button>
 					</div>
 				{:else}
 					<div class="actions">
 						{#if info.access !== 'private'}
-							<Button variant="ghost" disabled={busy} onclick={() => void save('private')}
-								>{t('share.stop')}</Button
-							>
+							<Button variant="ghost" disabled={busy} onclick={() => void save('private')}>
+								{t('share.stop')}
+							</Button>
 						{/if}
-						<Button variant="ghost" disabled={busy} onclick={() => (confirming = 'rotate')}
-							>{t('share.rotate')}</Button
-						>
-						<Button variant="ghost" disabled={busy} onclick={() => (confirming = 'remove')}
-							>{t('share.remove')}</Button
-						>
+						<Button variant="ghost" disabled={busy} onclick={() => (confirming = 'rotate')}>
+							{t('share.rotate')}
+						</Button>
+						<Button variant="ghost" disabled={busy} onclick={() => (confirming = 'remove')}>
+							{t('share.remove')}
+						</Button>
 					</div>
 				{/if}
 			</div>

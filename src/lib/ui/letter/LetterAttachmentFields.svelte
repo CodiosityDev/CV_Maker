@@ -25,8 +25,9 @@
 </script>
 
 <fieldset data-cv-id={cv.id}>
-	<legend>{t('letterEditor.attachments')}</legend
-	>{#each LETTER_ATTACHMENTS as attachment (attachment)}<Checkbox
+	<legend>
+		{t('letterEditor.attachments')}
+	</legend>{#each LETTER_ATTACHMENTS as attachment (attachment)}<Checkbox
 			label={t(`letter.attachments.${attachment}`)}
 			checked={letter.attachments.includes(attachment)}
 			onchange={(event) =>
@@ -57,15 +58,18 @@
 			onclick={() =>
 				onchange({
 					otherAttachments: letter.otherAttachments.filter((_, i) => i !== index)
-				})}>×</Button
+				})}
 		>
+			×
+		</Button>
 	</div>{/each}
 <Button
 	variant="secondary"
 	disabled={letter.otherAttachments.length >= LETTER_LIMITS.otherAttachments}
 	onclick={() => onchange({ otherAttachments: [...letter.otherAttachments, ''] })}
-	>{t('letterEditor.addAttachment')}</Button
 >
+	{t('letterEditor.addAttachment')}
+</Button>
 <Input
 	id="letter-place"
 	label={t('letterEditor.place')}
@@ -73,25 +77,25 @@
 	maxlength={LETTER_LIMITS.place}
 	oninput={(event) => onchange({ place: event.currentTarget.value }, 'place')}
 />
-<label class="native-field" for="letter-date"
-	>{t('letterEditor.date')}<input
+<label class="native-field" for="letter-date">
+	{t('letterEditor.date')}<input
 		id="letter-date"
 		data-testid="letter-date"
 		type="date"
 		value={letter.date}
 		oninput={(event) => onchange({ date: event.currentTarget.value }, 'date')}
-	/></label
->
-<label class="native-field" for="letter-locale"
-	>{t('letterEditor.locale')}<select
+	/>
+</label>
+<label class="native-field" for="letter-locale">
+	{t('letterEditor.locale')}<select
 		id="letter-locale"
 		data-testid="letter-locale"
 		value={letter.locale}
 		onchange={(event) => onchange({ locale: event.currentTarget.value === 'en' ? 'en' : 'id' })}
-		><option value="id">{t('locale.id')}</option><option value="en">{t('locale.en')}</option
-		></select
-	></label
->
+	>
+		<option value="id">{t('locale.id')}</option><option value="en">{t('locale.en')}</option>
+	</select>
+</label>
 <p class="hint">{t('letterEditor.englishHint')}</p>
 
 {@render finish?.()}

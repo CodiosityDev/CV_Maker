@@ -31,11 +31,11 @@
 </script>
 
 <div class={`field ${className}`}>
-	<label for={id}
-		>{label}{#if required}<span class="required" aria-hidden="true"> *</span><span class="sr-only">
-				{t('ui.required')}</span
-			>{/if}</label
-	>
+	<label for={id}>
+		{label}{#if required}<span class="required" aria-hidden="true"> *</span><span class="sr-only">
+				{t('ui.required')}
+			</span>{/if}
+	</label>
 	<select
 		{...rest}
 		{id}
@@ -45,8 +45,9 @@
 		aria-describedby={description}
 		aria-invalid={error ? true : undefined}
 	>
-		{#each options as option (option.value)}<option value={option.value}>{option.label}</option
-			>{/each}
+		{#each options as option (option.value)}<option value={option.value}>
+				{option.label}
+			</option>{/each}
 	</select>
 	{#if hint}<p id={`${id}-hint`} class="hint">{hint}</p>{/if}
 	{#if error}<p id={`${id}-error`} class="error">{error}</p>{/if}

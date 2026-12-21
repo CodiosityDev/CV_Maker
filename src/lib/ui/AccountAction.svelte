@@ -66,16 +66,20 @@
 		disabled={busy}
 		aria-busy={busy || undefined}
 		data-testid="header-sign-out"
-		onclick={signOut}>{t('nav.signOut')}</button
+		onclick={signOut}
 	>
+		{t('nav.signOut')}
+	</button>
 {:else}
 	<a
 		class="account-action"
 		href={resolve('/(app)/masuk')}
 		aria-current={page.url.pathname.startsWith('/masuk') ? 'page' : undefined}
 		data-testid="header-sign-in"
-		onclick={onnavigate}>{t('nav.signIn')}</a
+		onclick={onnavigate}
 	>
+		{t('nav.signIn')}
+	</a>
 {/if}
 
 <style>

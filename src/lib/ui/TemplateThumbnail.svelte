@@ -91,11 +91,11 @@
 		<div class="thumbnail-paper" style:transform="scale({scale})">
 			<Template model={thumbnailModel} />
 		</div>
-	{:else}<span
-			>{failed
+	{:else}<span>
+			{failed
 				? (errorLabel ?? t('templatePicker.thumbnailError'))
-				: (loadingLabel ?? t('templatePicker.thumbnailLoading'))}</span
-		>{/if}
+				: (loadingLabel ?? t('templatePicker.thumbnailLoading'))}
+		</span>{/if}
 </div>
 
 <style>

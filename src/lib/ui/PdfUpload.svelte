@@ -63,8 +63,9 @@
 			stroke="currentColor"
 			stroke-width="1.75"
 			aria-hidden="true"
-			><path d="M12 16V4m0 0-4.5 4.5M12 4l4.5 4.5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" /></svg
 		>
+			<path d="M12 16V4m0 0-4.5 4.5M12 4l4.5 4.5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
+		</svg>
 		{t(busy ? 'pdfUpload.busy' : variant === 'link' ? 'pdfUpload.cta' : 'pdfUpload.button')}
 	</button>
 	{#if showHint}<p id="{uid}-hint" class="hint">{t('pdfUpload.hint')}</p>{/if}

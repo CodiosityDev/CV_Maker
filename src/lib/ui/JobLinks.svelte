@@ -74,9 +74,9 @@
 					aria-describedby="{uid}-city-hint"
 				/>
 				{#if city}
-					<button type="button" class="anywhere" onclick={() => setCity('')}
-						>{t('jobLinks.anywhere')}</button
-					>
+					<button type="button" class="anywhere" onclick={() => setCity('')}>
+						{t('jobLinks.anywhere')}
+					</button>
 				{/if}
 			</div>
 			<small id="{uid}-city-hint">{t('jobLinks.locationHint')}</small>
@@ -93,11 +93,11 @@
 					>
 						<span class="link-copy">
 							<span class="site-name">{link.name}</span>
-							<small class="location"
-								>{link.usesCity
+							<small class="location">
+								{link.usesCity
 									? t('jobLinks.city', { city: city ?? '' })
-									: t('jobLinks.wholeCountry')}</small
-							>
+									: t('jobLinks.wholeCountry')}
+							</small>
 						</span>
 						<span class="sr-only"> {t('jobLinks.newTab')}</span>
 						<svg
@@ -126,25 +126,29 @@
 							<button
 								type="button"
 								aria-pressed={keyword === title}
-								onclick={() => chooseKeyword(title)}>{title}</button
+								onclick={() => chooseKeyword(title)}
 							>
+								{title}
+							</button>
 						</li>
 					{/each}
 				</ul>
 			</div>
 		{/if}
 		{#if keyword !== query.keyword}
-			<button type="button" class="reset-keyword" onclick={resetKeyword}
-				>{t('jobLinks.resetKeyword', { keyword: query.keyword })}</button
-			>
+			<button type="button" class="reset-keyword" onclick={resetKeyword}>
+				{t('jobLinks.resetKeyword', { keyword: query.keyword })}
+			</button>
 		{/if}
 	{:else}
 		<p class="description">{t('jobLinks.empty')}</p>
 		<a
 			class="fill-target"
 			href={resolve('/(app)/buat/[id]?step=target#targetRole', { id: cv.id })}
-			onclick={onfillTarget}>{t('jobLinks.fillTarget')}</a
+			onclick={onfillTarget}
 		>
+			{t('jobLinks.fillTarget')}
+		</a>
 	{/if}
 	{#if incognito.active}<p class="incognito-note">{t('jobLinks.incognitoNote')}</p>{/if}
 </section>

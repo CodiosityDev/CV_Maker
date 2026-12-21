@@ -420,16 +420,17 @@
 
 {#snippet textareaStatus()}
 	{#if textareaFailed}<p role="alert">{t('letterEditor.loadError')}</p>
-		<Button variant="secondary" onclick={() => void loadTextarea()}>{t('atsPanel.retry')}</Button
-		>{:else}<p role="status">{t('common.loading')}</p>{/if}
+		<Button variant="secondary" onclick={() => void loadTextarea()}>
+			{t('atsPanel.retry')}
+		</Button>{:else}<p role="status">{t('common.loading')}</p>{/if}
 {/snippet}
 
-<svelte:head
-	><link
+<svelte:head>
+	<link
 		rel="stylesheet"
 		href={asset(LETTER_FONT_CSS_PATH.slice(1) as Parameters<typeof asset>[0])}
-	/></svelte:head
->
+	/>
+</svelte:head>
 <svelte:window onkeydown={keydown} />
 
 {#snippet finishControls(location: string)}
@@ -445,24 +446,25 @@
 					class="check-toggle"
 					aria-expanded={checksOpen}
 					onclick={() => (checksOpen = !checksOpen)}
-					>{t('letterEditor.warningCount', {
+				>
+					{t('letterEditor.warningCount', {
 						count: checks.filter((check) => check.level === 'warn').length
-					})}</button
-				>{/if}
+					})}
+				</button>{/if}
 		</div>
 		{#if checks.some((check) => check.level === 'error') || checksOpen}<ul class="checks">
-				{#each checks.filter((check) => check.level === 'error' || checksOpen) as check (check.id)}<li
-					>
+				{#each checks.filter((check) => check.level === 'error' || checksOpen) as check (check.id)}<li>
 						<button
 							type="button"
 							class:error={check.level === 'error'}
 							onclick={() => void jump(check.field)}
-							><span aria-hidden="true">{check.level === 'error' ? '!' : 'i'}</span><span
-								><strong
-									>{t(check.level === 'error' ? 'letterEditor.error' : 'letterEditor.warning')}:
-								</strong>{t(check.messageKey)}</span
-							></button
 						>
+							<span aria-hidden="true">{check.level === 'error' ? '!' : 'i'}</span><span>
+								<strong>
+									{t(check.level === 'error' ? 'letterEditor.error' : 'letterEditor.warning')}:
+								</strong>{t(check.messageKey)}
+							</span>
+						</button>
 					</li>{/each}
 			</ul>{/if}
 		{#if currentReport?.score !== undefined}<button
@@ -477,34 +479,43 @@
 							?.scrollIntoView({ block: 'start', behavior: 'instant' })
 					);
 				}}
-				>{t('letterEditor.conciseSummary', {
+			>
+				{t('letterEditor.conciseSummary', {
 					score: currentReport.score,
 					count: currentReport.wordy
-				})} · {t('letterEditor.seeConcise')}</button
-			>{/if}
+				})} · {t('letterEditor.seeConcise')}
+			</button>{/if}
 		<div class="download-actions">
 			<Button
 				id={`letter-download-pdf${location === 'form' ? '-form' : ''}`}
 				disabled={errors || !!busy}
-				onclick={() => void download('pdf')}>{t('letterEditor.pdf')}</Button
-			><Button
+				onclick={() => void download('pdf')}
+			>
+				{t('letterEditor.pdf')}
+			</Button><Button
 				id={`letter-download-docx${location === 'form' ? '-form' : ''}`}
 				variant="secondary"
 				disabled={errors || !!busy}
 				loading={busy === 'docx'}
-				onclick={() => void download('docx')}>{t('letterEditor.docx')}</Button
-			><Button
+				onclick={() => void download('docx')}
+			>
+				{t('letterEditor.docx')}
+			</Button><Button
 				id={`letter-download-txt${location === 'form' ? '-form' : ''}`}
 				variant="secondary"
 				disabled={errors || !!busy}
 				loading={busy === 'txt'}
-				onclick={() => void download('txt')}>{t('letterEditor.txt')}</Button
-			><Button
+				onclick={() => void download('txt')}
+			>
+				{t('letterEditor.txt')}
+			</Button><Button
 				id={`letter-copy-email${location === 'form' ? '-form' : ''}`}
 				variant="ghost"
 				disabled={errors || !!busy}
-				onclick={() => void download('email')}>{t('letterEditor.email')}</Button
+				onclick={() => void download('email')}
 			>
+				{t('letterEditor.email')}
+			</Button>
 		</div>
 		{#if errors}<p class="error" role="status">{t('letterEditor.errorsHint')}</p>{/if}
 	</section>
@@ -522,9 +533,9 @@
 					style={letter.style}
 					onchange={(patch) => change({ style: patch })}
 				/>{:else if appearanceFailed}<p role="alert">{t('letterEditor.loadError')}</p>
-				<Button variant="secondary" onclick={() => void loadAppearance()}
-					>{t('atsPanel.retry')}</Button
-				>{:else if styleOpen}<p role="status">{t('common.loading')}</p>{/if}
+				<Button variant="secondary" onclick={() => void loadAppearance()}>
+					{t('atsPanel.retry')}
+				</Button>{:else if styleOpen}<p role="status">{t('common.loading')}</p>{/if}
 		</details>{/if}
 {/snippet}
 
@@ -538,34 +549,38 @@
 	>
 		<header class="editor-heading">
 			<div>
-				<a href={resolve('/(app)/cv/[id]/surat', { id: store.cv.id })} onclick={navigation.click}
-					>{t('letterEditor.backToLetters')}</a
-				>
+				<a href={resolve('/(app)/cv/[id]/surat', { id: store.cv.id })} onclick={navigation.click}>
+					{t('letterEditor.backToLetters')}
+				</a>
 				<h1>{t('letterEditor.title')}</h1>
 				<p>{t('letterEditor.intro')}</p>
 			</div>
 			<div class="history">
-				<span role="status"
-					>{t(
+				<span role="status">
+					{t(
 						store.saveState === 'saving'
 							? 'wizard.saving'
 							: store.saveState === 'error'
 								? 'wizard.saveError'
 								: 'wizard.saved'
-					)}</span
-				><Button
+					)}
+				</span><Button
 					variant="ghost"
 					disabled={!store.canUndo}
 					onclick={undo}
 					aria-label={t('letterEditor.undo')}
-					title={t('letterEditor.undo')}>↶</Button
-				><Button
+					title={t('letterEditor.undo')}
+				>
+					↶
+				</Button><Button
 					variant="ghost"
 					disabled={!store.canRedo}
 					onclick={redo}
 					aria-label={t('letterEditor.redo')}
-					title={t('letterEditor.redo')}>↷</Button
+					title={t('letterEditor.redo')}
 				>
+					↷
+				</Button>
 			</div>
 		</header>
 		{#if !store.cv.status.wizardCompleted}<p class="cv-note">
@@ -582,8 +597,9 @@
 									data-testid={`letter-step-${index}`}
 									aria-current={step === index ? 'step' : undefined}
 									onclick={() => selectStep(index)}
-									><span aria-hidden="true">{index + 1}</span>{label}</button
 								>
+									<span aria-hidden="true">{index + 1}</span>{label}
+								</button>
 							</li>{/each}
 					</ol>
 				</nav>
@@ -656,15 +672,15 @@
 						<fieldset>
 							<legend>{t('letterEditor.source')}</legend>
 							<div class="source-options">
-								{#each LETTER_SOURCES as source (source)}<label
-										><input
+								{#each LETTER_SOURCES as source (source)}<label>
+										<input
 											type="radio"
 											name="letter-source"
 											value={source}
 											checked={letter.source === source}
 											onchange={() => change({ source })}
-										/>{t(`letter.sources.${source}`)}</label
-									>{/each}
+										/>{t(`letter.sources.${source}`)}
+									</label>{/each}
 							</div>
 						</fieldset>
 						{#if letter.source}<Input
@@ -683,8 +699,10 @@
 							/>{#if letter.source === 'jobPortal'}<div class="portal-options">
 									{#each ['JobStreet', 'LinkedIn', 'Glints', 'Kalibrr'] as portal (portal)}<button
 											type="button"
-											onclick={() => change({ sourceDetail: portal })}>{portal}</button
-										>{/each}
+											onclick={() => change({ sourceDetail: portal })}
+										>
+											{portal}
+										</button>{/each}
 								</div>{/if}{/if}
 						<details ontoggle={(event) => (jobPostOpen = event.currentTarget.open)}>
 							<summary>{t('letterEditor.jobPostToggle')}</summary>{#if Textarea}<Textarea
@@ -708,9 +726,11 @@
 								{t('common.loading')}
 							</p>{/if}
 					{:else}
-						{#if AttachmentFields}<AttachmentFields cv={store.cv} {letter} onchange={change}
-								>{#snippet finish()}{@render finishControls('form')}{/snippet}</AttachmentFields
-							>{:else if fieldsFailed}<p role="alert">{t('letterEditor.loadError')}</p>
+						{#if AttachmentFields}<AttachmentFields cv={store.cv} {letter} onchange={change}>
+								{#snippet finish()}{@render finishControls('form')}{/snippet}
+							</AttachmentFields>{:else if fieldsFailed}<p role="alert">
+								{t('letterEditor.loadError')}
+							</p>
 							<Button onclick={() => void loadFields(step)}>{t('atsPanel.retry')}</Button>{:else}<p
 								role="status"
 							>
@@ -734,8 +754,9 @@
 								!letter.company.trim() ||
 								aiSession.quota?.remaining === 0}
 							onclick={() => void askAi()}
-							>{t(aiLoading ? 'common.loading' : 'letterEditor.ai')}</Button
 						>
+							{t(aiLoading ? 'common.loading' : 'letterEditor.ai')}
+						</Button>
 						<p class="hint">
 							{t(
 								aiFailed
@@ -747,11 +768,11 @@
 						</p>{/if}
 				</div>
 				<div class="step-actions">
-					{#if step > 0}<Button variant="secondary" onclick={() => void next(step - 1)}
-							>{t('common.back')}</Button
-						>{/if}{#if step < 2}<Button onclick={() => void next(step + 1)}
-							>{t('common.next')}</Button
-						>{/if}
+					{#if step > 0}<Button variant="secondary" onclick={() => void next(step - 1)}>
+							{t('common.back')}
+						</Button>{/if}{#if step < 2}<Button onclick={() => void next(step + 1)}>
+							{t('common.next')}
+						</Button>{/if}
 				</div>
 				<details
 					id="letter-concise"
@@ -784,9 +805,9 @@
 							/>{:else if conciseLoading}<p role="status">
 								{t('common.loading')}
 							</p>{:else if conciseFailed}<p role="alert">{t('ai.errors.unavailable')}</p>
-							<Button variant="secondary" onclick={() => void loadConcise()}
-								>{t('atsPanel.retry')}</Button
-							>{/if}
+							<Button variant="secondary" onclick={() => void loadConcise()}>
+								{t('atsPanel.retry')}
+							</Button>{/if}
 					</div>
 				</details>
 				{#if manualEmail}<div class="manual-email">
@@ -810,8 +831,10 @@
 								!letter.position.trim() ||
 								!letter.company.trim() ||
 								aiSession.quota?.remaining === 0 ||
-								Boolean(ai && !ai.canAsk())}>{t('letterEditor.ai')}</Button
+								Boolean(ai && !ai.canAsk())}
 						>
+							{t('letterEditor.ai')}
+						</Button>
 						{@render appearance()}
 					</div>
 					{#if !letter.position.trim() || !letter.company.trim()}<p class="hint">
@@ -835,8 +858,8 @@
 		{#if !desktop}<div class="mobile-preview">
 				<Button onclick={() => (previewOpen = true)}>{t('letterEditor.viewLetter')}</Button>
 			</div>
-			<BottomSheet bind:open={previewOpen} title={t('letterEditor.preview')}
-				><div class="sheet-paper">
+			<BottomSheet bind:open={previewOpen} title={t('letterEditor.preview')}>
+				<div class="sheet-paper">
 					{@render finishControls('sheet')}<Button
 						variant="ghost"
 						onclick={() => {
@@ -848,8 +871,10 @@
 							!letter.position.trim() ||
 							!letter.company.trim() ||
 							aiSession.quota?.remaining === 0 ||
-							Boolean(ai && !ai.canAsk())}>{t('letterEditor.ai')}</Button
-					>{@render appearance()}{#if previewOpen}<LetterPaper
+							Boolean(ai && !ai.canAsk())}
+					>
+						{t('letterEditor.ai')}
+					</Button>{@render appearance()}{#if previewOpen}<LetterPaper
 							{store}
 							{letterId}
 							report={currentReport}
@@ -857,8 +882,8 @@
 							onediting={editingChanged}
 							bind:this={paper}
 						/>{/if}
-				</div></BottomSheet
-			>{/if}
+				</div>
+			</BottomSheet>{/if}
 	</article>
 {/if}
 

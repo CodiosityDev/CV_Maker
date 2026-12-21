@@ -29,8 +29,8 @@
 		{t('about.attribution')}
 		<a href="https://codiosity.com" target="_blank" rel="noopener noreferrer">
 			{t('about.codiosityLink')} <span aria-hidden="true">↗</span><span class="sr-only">
-				{t('a11y.opensNewTab')}</span
-			>
+				{t('a11y.opensNewTab')}
+			</span>
 		</a>
 	</p>
 	<div class="ad-slot" bind:this={adSlot}></div>

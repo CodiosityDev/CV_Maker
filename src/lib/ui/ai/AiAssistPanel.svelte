@@ -264,8 +264,10 @@
 		type="button"
 		aria-disabled={!module || !canRun || busy || exhausted || removed}
 		aria-busy={busy || undefined}
-		onclick={ask}>{busy ? t('aiAssist.busy') : label}</button
+		onclick={ask}
 	>
+		{busy ? t('aiAssist.busy') : label}
+	</button>
 	{#if !canRun && module}<p class="hint">
 			{t(task === 'summary' ? 'aiAssist.needBackground' : 'aiAssist.needSkills')}
 		</p>{/if}
@@ -279,8 +281,10 @@
 		<div class="ai-choices" role="group" aria-label={t('aiAssist.headlineChoices')}>
 			{#each result.headlines.slice(0, 3) as headline, index (index)}<button
 					type="button"
-					onclick={() => applyText(headline)}><AiText text={headline} /></button
-				>{/each}
+					onclick={() => applyText(headline)}
+				>
+					<AiText text={headline} />
+				</button>{/each}
 		</div>
 	{:else if result?.task === 'summary'}
 		<div
@@ -294,10 +298,12 @@
 				<Button
 					onclick={() => {
 						if (result?.task === 'summary') void applyText(result.summary);
-					}}>{t('aiAssist.use')}</Button
-				><Button variant="ghost" onclick={() => (result = undefined)}
-					>{t('aiAssist.discard')}</Button
+					}}
 				>
+					{t('aiAssist.use')}
+				</Button><Button variant="ghost" onclick={() => (result = undefined)}>
+					{t('aiAssist.discard')}
+				</Button>
 			</div>
 		</div>
 	{:else if result?.task === 'skills'}
@@ -312,8 +318,10 @@
 							{#each choices as skill, index (index)}<button
 									type="button"
 									disabled={store.cv.skills[group].length >= LIMITS.skillsPerGroup}
-									onclick={() => addSkill(group, skill)}><AiText text={skill} /></button
-								>{/each}
+									onclick={() => addSkill(group, skill)}
+								>
+									<AiText text={skill} />
+								</button>{/each}
 						</div>
 						{#if store.cv.skills[group].length >= LIMITS.skillsPerGroup}<p class="hint">
 								{t('wizard.skillsLimit', { max: LIMITS.skillsPerGroup })}
@@ -358,9 +366,9 @@
 		<p>{t('aiAssist.notSent')}</p>
 		<p>{t('aiAssist.processing')}</p>
 		<p>{t('aiAssist.freeQuota')}</p>
-		{#snippet footer()}<Button variant="secondary" onclick={() => (consentOpen = false)}
-				>{t('common.cancel')}</Button
-			><Button onclick={accept}>{t('aiAssist.agree')}</Button>{/snippet}
+		{#snippet footer()}<Button variant="secondary" onclick={() => (consentOpen = false)}>
+				{t('common.cancel')}
+			</Button><Button onclick={accept}>{t('aiAssist.agree')}</Button>{/snippet}
 	</Dialog>
 {/if}
 

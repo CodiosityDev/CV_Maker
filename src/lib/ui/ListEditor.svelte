@@ -218,8 +218,10 @@
 							fill="none"
 							stroke="currentColor"
 							stroke-width="1.75"
-							aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg
+							aria-hidden="true"
 						>
+							<path d="m9 5 7 7-7 7" />
+						</svg>
 					</summary>
 					<fieldset {disabled}>{@render item(value, index)}</fieldset>
 				</details>
@@ -236,17 +238,25 @@
 				>
 					<summary
 						aria-label={t('ui.itemActions', { title })}
-						title={t('ui.itemActions', { title })}>⋯</summary
+						title={t('ui.itemActions', { title })}
 					>
+						⋯
+					</summary>
 					<div class="menu-actions" role="group" aria-label={t('ui.itemActions', { title })}>
-						<button type="button" disabled={disabled || index === 0} onclick={() => move(index, -1)}
-							>{t('ui.moveEarlier')}</button
+						<button
+							type="button"
+							disabled={disabled || index === 0}
+							onclick={() => move(index, -1)}
 						>
+							{t('ui.moveEarlier')}
+						</button>
 						<button
 							type="button"
 							disabled={disabled || index === items.length - 1}
-							onclick={() => move(index, 1)}>{t('ui.moveLater')}</button
+							onclick={() => move(index, 1)}
 						>
+							{t('ui.moveLater')}
+						</button>
 						{#if transfer}
 							<button
 								type="button"
@@ -255,8 +265,10 @@
 								aria-describedby={transfer.disabled && transfer.disabledHint
 									? `${uid}-transfer-limit-${index}`
 									: undefined}
-								onclick={() => transferItem(index)}>{transfer.label}</button
+								onclick={() => transferItem(index)}
 							>
+								{transfer.label}
+							</button>
 							{#if transfer.disabled && transfer.disabledHint}<p
 									class="transfer-hint"
 									id={`${uid}-transfer-limit-${index}`}
@@ -269,8 +281,10 @@
 							class="delete-button"
 							{disabled}
 							onclick={() => remove(index)}
-							aria-label={t('ui.deleteEntry', { title })}>{t('common.delete')}</button
+							aria-label={t('ui.deleteEntry', { title })}
 						>
+							{t('common.delete')}
+						</button>
 					</div>
 				</details>
 			</li>
@@ -288,8 +302,10 @@
 			fill="none"
 			stroke="currentColor"
 			stroke-width="1.75"
-			aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg
+			aria-hidden="true"
 		>
+			<path d="M12 5v14M5 12h14" />
+		</svg>
 		{t('ui.addItem', { label })}
 	</button>
 	{#if items.length >= maxItems}<p class="limit">{t('ui.limitReached', { max: maxItems })}</p>{/if}

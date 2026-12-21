@@ -39,8 +39,10 @@
 				stroke-width="1.75"
 				stroke-linecap="round"
 				stroke-linejoin="round"
-				aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg
+				aria-hidden="true"
 			>
+				<path d="m6 9 6 6 6-6" />
+			</svg>
 		</button>
 	</h3>
 	<div id={`${id}-panel`} role="region" aria-labelledby={`${id}-trigger`} hidden={!open}>

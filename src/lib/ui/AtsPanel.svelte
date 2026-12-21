@@ -167,9 +167,9 @@
 		{:else if conciseLoadFailed}
 			<div class="analysis-error" role="alert">
 				<p>{t('concisePanel.loadError')}</p>
-				<Button variant="secondary" size="sm" onclick={() => conciseRetry++}
-					>{t('atsPanel.retry')}</Button
-				>
+				<Button variant="secondary" size="sm" onclick={() => conciseRetry++}>
+					{t('atsPanel.retry')}
+				</Button>
 			</div>
 		{:else}
 			<p class="loading" role="status">{t('common.loading')}</p>
