@@ -172,11 +172,11 @@
 								title={t('foreignTerms.ignore', { term: item.term })}
 								onclick={(event) => ignore(item.term, index, event.currentTarget)}
 							>
-								<span>{item.term}</span><small
-									>{t(item.count ? 'foreignTerms.occurrences' : 'foreignTerms.unused', {
+								<span>{item.term}</span><small>
+									{t(item.count ? 'foreignTerms.occurrences' : 'foreignTerms.unused', {
 										count: item.count
-									})}</small
-								>
+									})}
+								</small>
 							</button>
 						{/each}
 					</div>
@@ -197,8 +197,9 @@
 								disabled={!editable}
 								aria-label={t('foreignTerms.restoreTerm', { term: value })}
 								onclick={(event) => restore(value, index, event.currentTarget)}
-								><span>{value}</span><small>{t('foreignTerms.restore')}</small></button
 							>
+								<span>{value}</span><small>{t('foreignTerms.restore')}</small>
+							</button>
 						{/each}
 					</div>{:else}<p class="hint">{t('foreignTerms.emptyIgnored')}</p>{/if}
 			</section>
@@ -223,8 +224,10 @@
 					class="add-term"
 					type="submit"
 					data-testid="foreign-term-add"
-					disabled={!editable || extraFull || !term.trim()}>{t('foreignTerms.add')}</button
+					disabled={!editable || extraFull || !term.trim()}
 				>
+					{t('foreignTerms.add')}
+				</button>
 			</form>
 			<p class="announcement" role="status" aria-live="polite">{notice}</p>
 		</div>

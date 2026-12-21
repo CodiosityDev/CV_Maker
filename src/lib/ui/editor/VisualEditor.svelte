@@ -498,17 +498,17 @@
 	<div class="design-controls">
 		<VisualDesignPanel {store} onbeforechange={finishActive} />
 		<details class="section-navigator">
-			<summary
-				>{t('visualEditor.sections')}<svg aria-hidden="true" viewBox="0 0 24 24" fill="none"
-					><path
+			<summary>
+				{t('visualEditor.sections')}<svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+					<path
 						d="m6 9 6 6 6-6"
 						stroke="currentColor"
 						stroke-width="1.75"
 						stroke-linecap="round"
 						stroke-linejoin="round"
-					/></svg
-				></summary
-			>
+					/>
+				</svg>
+			</summary>
 			<div class="section-rows">
 				{#each rendered.sections as section (section.key)}
 					<div class="section-row" data-section-key={section.key}>
@@ -527,8 +527,10 @@
 								fill="none"
 								stroke="currentColor"
 								stroke-width="1.75"
-								aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h14" /></svg
+								aria-hidden="true"
 							>
+								<path d="M5 6h14M5 12h14M5 18h14" />
+							</svg>
 						</button>
 					</div>
 				{/each}
@@ -542,8 +544,10 @@
 				class="zoom"
 				aria-pressed={zoomed}
 				data-testid="visual-zoom"
-				onclick={toggleZoom}>{t(zoomed ? 'visualEditor.zoomFit' : 'visualEditor.zoomIn')}</button
-			>{/if}
+				onclick={toggleZoom}
+			>
+				{t(zoomed ? 'visualEditor.zoomFit' : 'visualEditor.zoomIn')}
+			</button>{/if}
 		<div
 			class="canvas"
 			class:zoomed
@@ -564,9 +568,9 @@
 			{#if !Template}
 				<div class="loading" role="status">
 					<p>{t(failed ? 'visualEditor.loadError' : 'visualEditor.loading')}</p>
-					{#if failed}<button type="button" onclick={() => retry++}
-							>{t('visualEditor.retry')}</button
-						>{/if}
+					{#if failed}<button type="button" onclick={() => retry++}>
+							{t('visualEditor.retry')}
+						</button>{/if}
 				</div>
 			{/if}
 			<!-- Zoomed (small screens): sections move through the "Bagian CV" menu instead of handles. -->
@@ -597,8 +601,9 @@
 						stroke-width="1.75"
 						stroke-linecap="round"
 						aria-hidden="true"
-						><path d="M6 4h.01M12 4h.01M6 10h.01M12 10h.01M6 16h.01M12 16h.01" /></svg
 					>
+						<path d="M6 4h.01M12 4h.01M6 10h.01M12 10h.01M6 16h.01M12 16h.01" />
+					</svg>
 				</button>
 			{/each}
 			{#if drag?.moving && drop}<div
@@ -633,11 +638,13 @@
 			type="button"
 			role="menuitem"
 			disabled={!canMove(key, -1)}
-			onclick={() => shift(key, -1)}>{t('visualEditor.moveUp')}</button
+			onclick={() => shift(key, -1)}
 		>
-		<button type="button" role="menuitem" disabled={!canMove(key, 1)} onclick={() => shift(key, 1)}
-			>{t('visualEditor.moveDown')}</button
-		>
+			{t('visualEditor.moveUp')}
+		</button>
+		<button type="button" role="menuitem" disabled={!canMove(key, 1)} onclick={() => shift(key, 1)}>
+			{t('visualEditor.moveDown')}
+		</button>
 		{#if sidebar}<button
 				type="button"
 				role="menuitem"
@@ -647,8 +654,9 @@
 						columnOf(key) === 'side' ? 'main' : 'side',
 						visible(columnOf(key) === 'side' ? 'main' : 'side', key).length
 					)}
-				>{t(columnOf(key) === 'side' ? 'visualEditor.moveMain' : 'visualEditor.moveSide')}</button
-			>{/if}
+			>
+				{t(columnOf(key) === 'side' ? 'visualEditor.moveMain' : 'visualEditor.moveSide')}
+			</button>{/if}
 	</div>
 {/if}
 

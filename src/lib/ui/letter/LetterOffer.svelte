@@ -32,10 +32,12 @@
 			<Button
 				href={resolve('/(app)/cv/[id]/surat', { id: cvId })}
 				variant="secondary"
-				onclick={beforeLeave}>{t('letterEditor.promptCreate')}</Button
-			><Button variant="ghost" onclick={() => skipLetterOffer(cvId)}
-				>{t('letterEditor.promptSkip')}</Button
+				onclick={beforeLeave}
 			>
+				{t('letterEditor.promptCreate')}
+			</Button><Button variant="ghost" onclick={() => skipLetterOffer(cvId)}>
+				{t('letterEditor.promptSkip')}
+			</Button>
 		</div>
 	</aside>{/if}
 

@@ -267,8 +267,10 @@
 			{#if store.cv.personal.photoAssetId}<Button
 					variant="secondary"
 					disabled={busy}
-					onclick={removePhoto}>{t('wizard.photoRemove')}</Button
-				>{/if}
+					onclick={removePhoto}
+				>
+					{t('wizard.photoRemove')}
+				</Button>{/if}
 		</div>
 	{:else}<p class="hint">{t('wizard.atsPhotoHint')}</p>{/if}
 </div>

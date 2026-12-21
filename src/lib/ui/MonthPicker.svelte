@@ -61,9 +61,9 @@
 </script>
 
 <fieldset class="month-picker {className}" {disabled} aria-describedby={describedBy}>
-	<legend
-		>{label}{#if required}<span aria-hidden="true"> *</span>{/if}</legend
-	>
+	<legend>
+		{label}{#if required}<span aria-hidden="true"> *</span>{/if}
+	</legend>
 	<div class="date-fields">
 		<div>
 			<select
@@ -77,9 +77,9 @@
 				onchange={(event) => select('month', event.currentTarget.value)}
 			>
 				<option value="">{t('ui.chooseMonth')}</option>
-				{#each months as name, index (index)}<option value={String(index + 1).padStart(2, '0')}
-						>{name}</option
-					>{/each}
+				{#each months as name, index (index)}<option value={String(index + 1).padStart(2, '0')}>
+						{name}
+					</option>{/each}
 			</select>
 		</div>
 		<div>

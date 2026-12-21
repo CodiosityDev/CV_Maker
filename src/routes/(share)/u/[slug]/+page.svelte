@@ -182,8 +182,10 @@
 				onclick={() => {
 					status = 'loading';
 					void open();
-				}}>{t('viewer.retry')}</Button
+				}}
 			>
+				{t('viewer.retry')}
+			</Button>
 		</div>
 	{:else if Template && model && share}
 		<div class="toolbar">
@@ -222,18 +224,18 @@
 							{t('viewer.reportFailed')}
 						</p>{/if}
 					<div class="actions">
-						<Button type="submit" variant="secondary" loading={reportState === 'sending'}
-							>{t('viewer.reportSend')}</Button
-						>
-						<Button variant="ghost" onclick={() => (reportOpen = false)}
-							>{t('viewer.reportCancel')}</Button
-						>
+						<Button type="submit" variant="secondary" loading={reportState === 'sending'}>
+							{t('viewer.reportSend')}
+						</Button>
+						<Button variant="ghost" onclick={() => (reportOpen = false)}>
+							{t('viewer.reportCancel')}
+						</Button>
 					</div>
 				</form>
 			{:else}
-				<button type="button" class="text-button" onclick={() => (reportOpen = true)}
-					>{t('viewer.report')}</button
-				>
+				<button type="button" class="text-button" onclick={() => (reportOpen = true)}>
+					{t('viewer.report')}
+				</button>
 			{/if}
 		</div>
 	{/if}

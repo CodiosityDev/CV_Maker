@@ -325,11 +325,11 @@
 </script>
 
 <div class="field {className}" bind:this={container}>
-	<label id={`${id}-label`} for={id}
-		>{label}{#if required}<span class="required" aria-hidden="true"> *</span><span class="sr-only">
-				{t('ui.required')}</span
-			>{/if}</label
-	>
+	<label id={`${id}-label`} for={id}>
+		{label}{#if required}<span class="required" aria-hidden="true"> *</span><span class="sr-only">
+				{t('ui.required')}
+			</span>{/if}
+	</label>
 	<div class="input-wrap">
 		<input
 			{...rest}

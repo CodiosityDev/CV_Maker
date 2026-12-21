@@ -92,8 +92,8 @@
 			<!-- Full page navigation to the API (not a SvelteKit route). -->
 			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
 			<a class="google" href={googleLoginUrl(next)} data-sveltekit-reload>
-				<svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20"
-					><path
+				<svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20">
+					<path
 						fill="#4285F4"
 						d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.7Z"
 					/><path
@@ -105,8 +105,8 @@
 					/><path
 						fill="#EA4335"
 						d="M12 4.8c1.7 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1C6.3 6.9 8.9 4.8 12 4.8Z"
-					/></svg
-				>
+					/>
+				</svg>
 				<span>{t('account.google')}</span>
 			</a>
 		{/if}
@@ -120,16 +120,20 @@
 					onclick={() => {
 						mode = 'signin';
 						error = undefined;
-					}}>{t('account.tabSignIn')}</button
+					}}
 				>
+					{t('account.tabSignIn')}
+				</button>
 				<button
 					type="button"
 					aria-pressed={mode === 'register'}
 					onclick={() => {
 						mode = 'register';
 						error = undefined;
-					}}>{t('account.tabRegister')}</button
+					}}
 				>
+					{t('account.tabRegister')}
+				</button>
 			</div>
 			<form novalidate onsubmit={submit}>
 				{#if mode === 'register'}
@@ -165,9 +169,9 @@
 					oninput={() => (passwordError = false)}
 				/>
 				{#if error}<p class="error" role="alert">{t(accountErrorKey(error))}</p>{/if}
-				<Button type="submit" loading={busy}
-					>{t(mode === 'register' ? 'account.register' : 'account.signIn')}</Button
-				>
+				<Button type="submit" loading={busy}>
+					{t(mode === 'register' ? 'account.register' : 'account.signIn')}
+				</Button>
 			</form>
 			{#if mode === 'signin'}
 				<a class="text-link" href={resolve('/(app)/masuk/reset')}>{t('account.forgot')}</a>

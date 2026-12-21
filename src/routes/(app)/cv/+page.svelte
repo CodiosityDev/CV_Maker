@@ -503,28 +503,30 @@
 		onclick={() => {
 			menuOpen = false;
 			void goto(resolve('/(app)/cv/[id]/surat', { id: cv.id }));
-		}}>{t('nav.letter')} · {t('letterEditor.count', { count: cv.letterCount })}</button
+		}}
 	>
+		{t('nav.letter')} · {t('letterEditor.count', { count: cv.letterCount })}
+	</button>
 	{#if !incognito.active}
-		<button type="button" disabled={busy} onclick={(event) => showShare(cv, event.currentTarget)}
-			>{t('share.button')}</button
-		>
+		<button type="button" disabled={busy} onclick={(event) => showShare(cv, event.currentTarget)}>
+			{t('share.button')}
+		</button>
 	{/if}
-	<button type="button" disabled={busy} onclick={(event) => showJobs(cv, event.currentTarget)}
-		>{t('dashboard.findJobs')}</button
-	>
-	<button type="button" disabled={busy} onclick={() => checkAts(cv)}
-		>{t('dashboard.checkAts')}</button
-	>
-	<button type="button" disabled={busy} onclick={() => duplicate(cv)}
-		>{t('dashboard.duplicate')}</button
-	>
-	<button type="button" disabled={busy} onclick={() => openRename(cv)}
-		>{t('dashboard.rename')}</button
-	>
-	<button type="button" class="delete-action" disabled={busy} onclick={() => openDelete(cv)}
-		>{t('dashboard.delete')}</button
-	>
+	<button type="button" disabled={busy} onclick={(event) => showJobs(cv, event.currentTarget)}>
+		{t('dashboard.findJobs')}
+	</button>
+	<button type="button" disabled={busy} onclick={() => checkAts(cv)}>
+		{t('dashboard.checkAts')}
+	</button>
+	<button type="button" disabled={busy} onclick={() => duplicate(cv)}>
+		{t('dashboard.duplicate')}
+	</button>
+	<button type="button" disabled={busy} onclick={() => openRename(cv)}>
+		{t('dashboard.rename')}
+	</button>
+	<button type="button" class="delete-action" disabled={busy} onclick={() => openDelete(cv)}>
+		{t('dashboard.delete')}
+	</button>
 {/snippet}
 
 <div class="site-container dashboard">
@@ -548,9 +550,9 @@
 			<div class="drive-prompt-actions">
 				<!-- Full-page navigation to the server (Google consent), back to /cv?drive=… -->
 				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-				<a class="drive-prompt-connect" href={driveConnectHref} data-sveltekit-reload
-					>{t('backup.driveConnect')}</a
-				>
+				<a class="drive-prompt-connect" href={driveConnectHref} data-sveltekit-reload>
+					{t('backup.driveConnect')}
+				</a>
 			</div>
 		</section>
 	{/if}
@@ -596,49 +598,47 @@
 								onclick={() => more(cv)}
 								aria-label={t('dashboard.more', { title: cv.title || t('dashboard.untitled') })}
 							>
-								<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"
-									><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle
+								<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+									<circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle
 										cx="19"
 										cy="12"
 										r="1.8"
-									/></svg
-								>
+									/>
+								</svg>
 							</button>
 						</div>
 						<p class="full-name">{cv.fullName || t('dashboard.nameMissing')}</p>
 						<p class="target-role">{cv.targetRole || t('dashboard.roleMissing')}</p>
 						<div class="cv-meta">
-							<span class="tag"
-								>{t(cv.kind === 'ats' ? 'dashboard.kindAts' : 'dashboard.kindCreative')}</span
-							>
-							<span class="tag"
-								>{t(
-									`templates.${resolveTemplate(cv.templateId, cv.kind).id}.name` as MessageKey
-								)}</span
-							>
-							{#if cv.letterCount}<span class="tag"
-									>{t('letterEditor.count', { count: cv.letterCount })}</span
-								>{/if}
-							{#if !cv.wizardCompleted}<span class="tag unfinished"
-									>{t('dashboard.unfinished')}</span
-								>{/if}
+							<span class="tag">
+								{t(cv.kind === 'ats' ? 'dashboard.kindAts' : 'dashboard.kindCreative')}
+							</span>
+							<span class="tag">
+								{t(`templates.${resolveTemplate(cv.templateId, cv.kind).id}.name` as MessageKey)}
+							</span>
+							{#if cv.letterCount}<span class="tag">
+									{t('letterEditor.count', { count: cv.letterCount })}
+								</span>{/if}
+							{#if !cv.wizardCompleted}<span class="tag unfinished">
+									{t('dashboard.unfinished')}
+								</span>{/if}
 						</div>
 						<p class="updated">
 							{t('dashboard.updatedAt')}
-							<time datetime={cv.updatedAt}
-								>{new Intl.DateTimeFormat(i18n.locale === 'id' ? 'id-ID' : 'en-GB', {
+							<time datetime={cv.updatedAt}>
+								{new Intl.DateTimeFormat(i18n.locale === 'id' ? 'id-ID' : 'en-GB', {
 									dateStyle: 'medium',
 									timeStyle: 'short'
-								}).format(new Date(cv.updatedAt))}</time
-							>
+								}).format(new Date(cv.updatedAt))}
+							</time>
 						</p>
 						<div class="primary-actions">
-							<Button href={editHref(cv)} variant="secondary"
-								>{t(cv.wizardCompleted ? 'dashboard.edit' : 'dashboard.continue')}</Button
-							>
-							<Button disabled={busy} onclick={(event) => showExport(cv, event.currentTarget)}
-								>{t('dashboard.download')}</Button
-							>
+							<Button href={editHref(cv)} variant="secondary">
+								{t(cv.wizardCompleted ? 'dashboard.edit' : 'dashboard.continue')}
+							</Button>
+							<Button disabled={busy} onclick={(event) => showExport(cv, event.currentTarget)}>
+								{t('dashboard.download')}
+							</Button>
 						</div>
 					</div>
 				</article>
@@ -662,9 +662,9 @@
 					<h2 id="session-end-heading">{t('incognito.endTitle')}</h2>
 					<p>{t('incognito.endDescription')}</p>
 				</div>
-				<Button variant="secondary" disabled={busy || loading} onclick={() => (endOpen = true)}
-					>{t('incognito.endAction')}</Button
-				>
+				<Button variant="secondary" disabled={busy || loading} onclick={() => (endOpen = true)}>
+					{t('incognito.endAction')}
+				</Button>
 			</section>
 		{:else}
 			<section class="danger-zone" aria-labelledby="wipe-heading">
@@ -678,8 +678,10 @@
 					onclick={() => {
 						wipeText = '';
 						wipeOpen = true;
-					}}>{t('dashboard.wipeAction')}</Button
+					}}
 				>
+					{t('dashboard.wipeAction')}
+				</Button>
 			</section>
 		{/if}
 	</div>
@@ -729,9 +731,9 @@
 			oninput={() => (renameError = false)}
 		/>
 		<div class="dialog-actions">
-			<Button variant="ghost" disabled={busy} onclick={() => (renameOpen = false)}
-				>{t('common.cancel')}</Button
-			>
+			<Button variant="ghost" disabled={busy} onclick={() => (renameOpen = false)}>
+				{t('common.cancel')}
+			</Button>
 			<Button type="submit" loading={busy}>{t('common.save')}</Button>
 		</div>
 	</form>
@@ -745,9 +747,9 @@
 	})}
 >
 	<div class="dialog-actions">
-		<Button variant="ghost" disabled={busy} onclick={() => (deleteOpen = false)}
-			>{t('common.cancel')}</Button
-		>
+		<Button variant="ghost" disabled={busy} onclick={() => (deleteOpen = false)}>
+			{t('common.cancel')}
+		</Button>
 		<Button variant="danger" loading={busy} onclick={remove}>{t('dashboard.delete')}</Button>
 	</div>
 </Dialog>
@@ -759,8 +761,9 @@
 >
 	<form onsubmit={wipe}>
 		<p id="wipe-instruction" class="wipe-instruction">
-			{wipeInstruction[0]}<strong class="confirm-word">{t('dashboard.wipeWord')}</strong
-			>{wipeInstruction[1]}
+			{wipeInstruction[0]}<strong class="confirm-word">
+				{t('dashboard.wipeWord')}
+			</strong>{wipeInstruction[1]}
 		</p>
 		<Input
 			label={t('dashboard.wipeInputLabel')}
@@ -772,16 +775,17 @@
 			spellcheck={false}
 		/>
 		<div class="dialog-actions">
-			<Button variant="ghost" disabled={busy} onclick={() => (wipeOpen = false)}
-				>{t('common.cancel')}</Button
-			>
+			<Button variant="ghost" disabled={busy} onclick={() => (wipeOpen = false)}>
+				{t('common.cancel')}
+			</Button>
 			<Button
 				type="submit"
 				variant="danger"
 				loading={busy}
 				disabled={wipeText.trim().toUpperCase() !== t('dashboard.wipeWord')}
-				>{t('dashboard.wipeAction')}</Button
 			>
+				{t('dashboard.wipeAction')}
+			</Button>
 		</div>
 	</form>
 </Dialog>

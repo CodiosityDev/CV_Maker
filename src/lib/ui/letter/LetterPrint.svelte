@@ -145,13 +145,13 @@
 	});
 </script>
 
-<svelte:head
-	><title>{title}</title><meta name="robots" content="noindex" /><link
+<svelte:head>
+	<title>{title}</title><meta name="robots" content="noindex" /><link
 		rel="stylesheet"
 		href={asset(LETTER_FONT_CSS_PATH.slice(1) as Parameters<typeof asset>[0])}
 		bind:this={fontLink}
-	/></svelte:head
->
+	/>
+</svelte:head>
 
 {#if !checked && !unavailable && !failed}<p class="print-error" role="status">
 		{t('common.loading')}
@@ -179,9 +179,9 @@
 								: 'letterEditor.missingLetter'
 			)}
 		</h1>
-		<Button href={data.cv ? `/cv/${data.cv.id}/surat/${data.letterId}` : '/surat'}
-			>{t('printPage.back')}</Button
-		>
+		<Button href={data.cv ? `/cv/${data.cv.id}/surat/${data.letterId}` : '/surat'}>
+			{t('printPage.back')}
+		</Button>
 	</div>{/if}
 
 <style>

@@ -275,11 +275,13 @@
 			variant="secondary"
 			disabled={!module || !canWrite || busy || preparing || exhausted}
 			loading={busy || preparing}
-			onclick={() => void ask()}>{t(busy ? 'letterEditor.aiBusy' : 'letterEditor.ai')}</Button
+			onclick={() => void ask()}
 		>
-		{#if busy || preparing}<Button variant="ghost" onclick={cancel}
-				>{t('letterEditor.aiCancel')}</Button
-			>{/if}
+			{t(busy ? 'letterEditor.aiBusy' : 'letterEditor.ai')}
+		</Button>
+		{#if busy || preparing}<Button variant="ghost" onclick={cancel}>
+				{t('letterEditor.aiCancel')}
+			</Button>{/if}
 	</div>
 	<AiQuota
 		quotaText={aiSession.quota
@@ -295,15 +297,16 @@
 	{#if errorKey}<p role="alert" class="error">{t(errorKey)}</p>{:else if exhausted}<p class="hint">
 			{t('ai.errors.quota')}
 		</p>{/if}
-	{#if !module && errorKey}<Button variant="ghost" onclick={prepare}>{t('atsPanel.retry')}</Button
-		>{/if}
+	{#if !module && errorKey}<Button variant="ghost" onclick={prepare}>
+			{t('atsPanel.retry')}
+		</Button>{/if}
 	{#if result && offered.length && letter}
 		<div class="results" data-testid="letter-ai-results" aria-live="polite">
 			<h3>{t('letterEditor.aiResult')}</h3>
 			<p class="hint">{t('letterEditor.aiResultHint')}</p>
-			<Button variant="secondary" onclick={() => apply([...offered])}
-				>{t('letterEditor.applyAll')}</Button
-			>
+			<Button variant="secondary" onclick={() => apply([...offered])}>
+				{t('letterEditor.applyAll')}
+			</Button>
 			{#each offered as key (key)}
 				<article data-testid={`letter-ai-result-${key}`}>
 					<h4>{t(`letter.blocks.${key}`)}</h4>
@@ -313,11 +316,11 @@
 					</details>
 					<p>{result[key]}</p>
 					<div class="actions">
-						<Button variant="secondary" onclick={() => apply([key])}
-							>{t('letterEditor.apply')}</Button
-						><Button variant="ghost" onclick={() => (used = [...used, key])}
-							>{t('letterEditor.ignore')}</Button
-						>
+						<Button variant="secondary" onclick={() => apply([key])}>
+							{t('letterEditor.apply')}
+						</Button><Button variant="ghost" onclick={() => (used = [...used, key])}>
+							{t('letterEditor.ignore')}
+						</Button>
 					</div>
 				</article>
 			{/each}
@@ -341,9 +344,9 @@
 				rows="12"
 				value={JSON.stringify(input, null, 2)}></textarea>
 		</div>
-		{#snippet footer()}<Button variant="secondary" onclick={() => (consent = false)}
-				>{t('common.cancel')}</Button
-			><Button onclick={() => void run()}>{t('letterEditor.aiSend')}</Button>{/snippet}
+		{#snippet footer()}<Button variant="secondary" onclick={() => (consent = false)}>
+				{t('common.cancel')}
+			</Button><Button onclick={() => void run()}>{t('letterEditor.aiSend')}</Button>{/snippet}
 	</Dialog>
 {/if}
 

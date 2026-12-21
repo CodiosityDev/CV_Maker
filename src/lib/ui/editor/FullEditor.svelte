@@ -727,8 +727,8 @@
 
 <div class="full-editor" bind:this={container} data-testid="full-editor">
 	{#if removed}
-		<Card
-			><div
+		<Card>
+			<div
 				class="removed-notice"
 				role="alert"
 				tabindex="-1"
@@ -737,12 +737,15 @@
 			>
 				<p>{t(expired ? 'incognito.expiredMessage' : 'wizard.externalRemoved')}</p>
 				<div class="button-row">
-					<Button href="/buat">{t('wizard.startNew')}</Button><Button href="/cv" variant="secondary"
-						>{t('nav.myCvs')}</Button
+					<Button href="/buat">{t('wizard.startNew')}</Button><Button
+						href="/cv"
+						variant="secondary"
 					>
+						{t('nav.myCvs')}
+					</Button>
 				</div>
-			</div></Card
-		>
+			</div>
+		</Card>
 	{:else}
 		<header class="editor-heading">
 			<div>
@@ -757,8 +760,10 @@
 				<div class="button-row">
 					<Button variant="secondary" onclick={reload}>{t('wizard.reload')}</Button><Button
 						variant="ghost"
-						onclick={() => store.keepLocalVersion()}>{t('wizard.keepLocal')}</Button
+						onclick={() => store.keepLocalVersion()}
 					>
+						{t('wizard.keepLocal')}
+					</Button>
 				</div>
 			</div>{/if}
 		<div class="editor-toolbar">
@@ -775,8 +780,10 @@
 			>
 				{#if store.saveState === 'error'}<span class="error">{t('wizard.saveError')}</span><Button
 						variant="ghost"
-						onclick={() => store.flush()}>{t('wizard.retry')}</Button
+						onclick={() => store.flush()}
 					>
+						{t('wizard.retry')}
+					</Button>
 				{:else if store.saveState === 'saving' || pendingSave}{t('wizard.saving')}
 				{:else}{t(
 						incognito.active ? 'incognito.saved' : memory ? 'wizard.savedMemory' : 'wizard.saved'
@@ -788,27 +795,36 @@
 					aria-label={t('wizard.undo')}
 					title={t('wizard.undo')}
 					disabled={!store.canUndo}
-					onclick={() => store.undo()}>↶</Button
-				><Button
+					onclick={() => store.undo()}
+				>
+					↶
+				</Button><Button
 					variant="secondary"
 					aria-label={t('wizard.redo')}
 					title={t('wizard.redo')}
 					disabled={!store.canRedo}
-					onclick={() => store.redo()}>↷</Button
+					onclick={() => store.redo()}
 				>
+					↷
+				</Button>
 			</div>
 			<div class="tools">
 				<Button onclick={() => openTool('download')}>{t('editor.download')}</Button><Button
 					href={`/cv/${store.cv.id}/surat`}
 					variant="secondary"
-					onclick={letters}>{t('nav.letter')}</Button
-				><Button variant="secondary" onclick={() => openTool('ats')}
-					>{t('dashboard.checkAts')}</Button
-				>{#if !incognito.active}<Button variant="secondary" onclick={() => openTool('share')}
-						>{t('share.button')}</Button
-					>{/if}<Button variant="ghost" onclick={() => openTool('jobs')}
-					>{t('jobLinks.dialogTitle')}</Button
+					onclick={letters}
 				>
+					{t('nav.letter')}
+				</Button><Button variant="secondary" onclick={() => openTool('ats')}>
+					{t('dashboard.checkAts')}
+				</Button>{#if !incognito.active}<Button
+						variant="secondary"
+						onclick={() => openTool('share')}
+					>
+						{t('share.button')}
+					</Button>{/if}<Button variant="ghost" onclick={() => openTool('jobs')}>
+					{t('jobLinks.dialogTitle')}
+				</Button>
 			</div>
 		</div>
 		<div
@@ -817,17 +833,23 @@
 			role="group"
 			aria-label={t('editor.view')}
 		>
-			<button type="button" aria-pressed={view === 'edit'} onclick={() => selectView('edit')}
-				>{t('editor.edit')}</button
-			><button type="button" aria-pressed={view === 'preview'} onclick={() => selectView('preview')}
-				>{t('editor.preview')}</button
+			<button type="button" aria-pressed={view === 'edit'} onclick={() => selectView('edit')}>
+				{t('editor.edit')}
+			</button><button
+				type="button"
+				aria-pressed={view === 'preview'}
+				onclick={() => selectView('preview')}
 			>
+				{t('editor.preview')}
+			</button>
 			{#if store.cv.kind === 'creative'}<button
 					type="button"
 					aria-pressed={view === 'visual'}
 					disabled={!visualAllowed}
-					onclick={() => selectView('visual')}>{t('visualEditor.mode')}</button
-				>{/if}
+					onclick={() => selectView('visual')}
+				>
+					{t('visualEditor.mode')}
+				</button>{/if}
 		</div>
 		<div
 			class="workspace"
@@ -920,9 +942,9 @@
 						{#if store.cv.locale === 'id'}
 							{#if ForeignTermsControls}<ForeignTermsControls {store} />
 							{:else if foreignFailed}<p role="alert">{t('foreignTerms.loadError')}</p>
-								<Button variant="secondary" onclick={() => void loadForeignTerms()}
-									>{t('wizard.retry')}</Button
-								>
+								<Button variant="secondary" onclick={() => void loadForeignTerms()}>
+									{t('wizard.retry')}
+								</Button>
 							{:else if appearanceOpen}<p role="status">{t('common.loading')}</p>{/if}
 						{/if}
 					</div>
@@ -939,9 +961,9 @@
 				{#if VisualEditor}<VisualEditor {store} {photoUrl} onformrequest={focusField} />
 				{:else}<div class="visual-placeholder" role="status" data-testid="visual-editor-loading">
 						<p>{t(visualFailed ? 'visualEditor.loadError' : 'visualEditor.loading')}</p>
-						{#if visualFailed}<Button variant="secondary" onclick={loadVisual}
-								>{t('visualEditor.retry')}</Button
-							>{/if}
+						{#if visualFailed}<Button variant="secondary" onclick={loadVisual}>
+								{t('visualEditor.retry')}
+							</Button>{/if}
 					</div>{/if}
 			</div>{/if}
 		<Dialog
@@ -960,9 +982,9 @@
 				{:else if toolFailed}
 					<div role="alert">
 						<p>{t('visualEditor.toolLoadError')}</p>
-						<Button variant="secondary" onclick={() => void loadTool()}
-							>{t('visualEditor.retry')}</Button
-						>
+						<Button variant="secondary" onclick={() => void loadTool()}>
+							{t('visualEditor.retry')}
+						</Button>
 					</div>
 				{:else if tool === 'download' && ExportPanel}<ExportPanel
 						cv={store.cv}

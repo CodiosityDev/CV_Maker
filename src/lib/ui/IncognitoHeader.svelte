@@ -92,9 +92,9 @@
 		<circle cx="7" cy="15" r="4" /><circle cx="17" cy="15" r="4" />
 		<path d="M11 15h2M3 14V9h2m16 5V9h-2" />
 	</svg>
-	<span class="header-label"
-		>{t(incognito.active ? 'incognito.headerActive' : 'incognito.headerLabel')}</span
-	>
+	<span class="header-label">
+		{t(incognito.active ? 'incognito.headerActive' : 'incognito.headerLabel')}
+	</span>
 </button>
 
 <Dialog
@@ -106,9 +106,9 @@
 	<p>{t('incognito.browserTip')}</p>
 	{#if failed}<p class="start-error" role="alert">{t('incognito.startFailed')}</p>{/if}
 	{#snippet footer()}
-		<Button variant="secondary" disabled={starting} onclick={() => (startOpen = false)}
-			>{t('common.cancel')}</Button
-		>
+		<Button variant="secondary" disabled={starting} onclick={() => (startOpen = false)}>
+			{t('common.cancel')}
+		</Button>
 		<Button loading={starting} onclick={start}>{t('incognito.startConfirm')}</Button>
 	{/snippet}
 </Dialog>

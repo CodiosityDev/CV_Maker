@@ -32,11 +32,11 @@
 			{#if model.personal.email || model.personal.phone || model.personal.location || index > 0}
 				<span aria-hidden="true"> · </span>
 			{/if}
-			<span
-				>{#if link.label}{`${link.label}: `}{/if}<a href={link.href} rel="noopener noreferrer"
-					>{link.display}</a
-				></span
-			>
+			<span>
+				{#if link.label}{`${link.label}: `}{/if}<a href={link.href} rel="noopener noreferrer">
+					{link.display}
+				</a>
+			</span>
 		{/each}
 	</p>
 
@@ -53,9 +53,9 @@
 						<h3><ForeignText text={entry.title} matcher={model.foreign} /></h3>
 						{#if entry.subtitle || entry.dateText || entry.location || entry.meta.length}
 							<p class="entry-meta">
-								{#if entry.subtitle}<span class="subtitle"
-										><ForeignText text={entry.subtitle} matcher={model.foreign} /></span
-									>{/if}
+								{#if entry.subtitle}<span class="subtitle">
+										<ForeignText text={entry.subtitle} matcher={model.foreign} />
+									</span>{/if}
 								{#if entry.dateText}
 									{#if entry.subtitle}<span aria-hidden="true"> · </span>{/if}
 									<span class="date">{entry.dateText}</span>
@@ -91,9 +91,9 @@
 				{#if section.style === 'bullets'}
 					{#each section.groups as group (group.key)}
 						<div class="skill-group">
-							{#if group.label}<strong
-									><ForeignText text={`${group.label}:`} matcher={model.foreign} /></strong
-								>{/if}
+							{#if group.label}<strong>
+									<ForeignText text={`${group.label}:`} matcher={model.foreign} />
+								</strong>{/if}
 							<ul>
 								{#each group.items as item, index (index)}<li>
 										<ForeignText text={item} matcher={model.foreign} />
@@ -104,14 +104,14 @@
 				{:else}<p class="skills">
 						{#each section.groups as group, index (group.key)}
 							{#if index > 0}<span aria-hidden="true"> · </span>{/if}
-							<span
-								>{#if group.label}<strong
-										><ForeignText text={`${group.label}:`} matcher={model.foreign} /></strong
-									>{/if}<ForeignText
+							<span>
+								{#if group.label}<strong>
+										<ForeignText text={`${group.label}:`} matcher={model.foreign} />
+									</strong>{/if}<ForeignText
 									text={`${group.label ? ' ' : ''}${group.items.join(', ')}`}
 									matcher={model.foreign}
-								/></span
-							>
+								/>
+							</span>
 						{/each}
 					</p>{/if}
 			{/if}

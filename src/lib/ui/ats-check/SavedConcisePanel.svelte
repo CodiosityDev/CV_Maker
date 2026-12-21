@@ -118,9 +118,9 @@
 		{/if}
 		{#if store.canUndo}
 			<div class="undo-action">
-				<Button id="saved-concise-undo" variant="secondary" size="sm" onclick={undo}
-					>{t('ui.undo')}</Button
-				>
+				<Button id="saved-concise-undo" variant="secondary" size="sm" onclick={undo}>
+					{t('ui.undo')}
+				</Button>
 			</div>
 		{/if}
 	{/if}

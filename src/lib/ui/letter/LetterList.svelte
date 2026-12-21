@@ -103,21 +103,21 @@
 >
 	<div class="page-heading">
 		<div>
-			<a class="back-link" href={resolve('/(app)/surat')} onclick={navigation.click}
-				>{t('letterEditor.backToLetters')}</a
-			>
+			<a class="back-link" href={resolve('/(app)/surat')} onclick={navigation.click}>
+				{t('letterEditor.backToLetters')}
+			</a>
 			<h1>{t('letterEditor.title')}</h1>
 			<p>{store.cv.title || t('dashboard.untitled')}</p>
 		</div>
-		{#if letters.length}<Button disabled={busy || full} onclick={create}
-				>{t('letterEditor.newLetter')}</Button
-			>{/if}
+		{#if letters.length}<Button disabled={busy || full} onclick={create}>
+				{t('letterEditor.newLetter')}
+			</Button>{/if}
 	</div>
 	{#if !store.cv.status.wizardCompleted}<p class="notice">
 			{t('letterEditor.incomplete')}
-			<a href={resolve('/(app)/buat/[id]', { id: store.cv.id })} onclick={navigation.click}
-				>{t('letterEditor.incompleteLink')}</a
-			>
+			<a href={resolve('/(app)/buat/[id]', { id: store.cv.id })} onclick={navigation.click}>
+				{t('letterEditor.incompleteLink')}
+			</a>
 		</p>{/if}
 	{#if full}<p class="notice" role="status">
 			{t('letterEditor.limit', { count: LETTER_LIMITS.perCv })}
@@ -153,31 +153,39 @@
 									return;
 								event.preventDefault();
 								void open(letter.id);
-							}}>{letterTitle(letter) || t('letterEditor.untitled')}</a
+							}}
 						>
+							{letterTitle(letter) || t('letterEditor.untitled')}
+						</a>
 					</h2>
 					<p>
-						<time datetime={letter.updatedAt}
-							>{t('letterEditor.updated', {
+						<time datetime={letter.updatedAt}>
+							{t('letterEditor.updated', {
 								date: new Intl.DateTimeFormat(i18n.locale === 'id' ? 'id-ID' : 'en-GB', {
 									dateStyle: 'medium'
 								}).format(new Date(letter.updatedAt))
-							})}</time
-						>
+							})}
+						</time>
 					</p>
 					<div class="actions">
-						<Button variant="secondary" disabled={busy} onclick={() => void open(letter.id)}
-							>{t('dashboard.edit')}</Button
-						><Button variant="ghost" disabled={busy || full} onclick={() => duplicate(letter.id)}
-							>{t('letterEditor.duplicate')}</Button
-						><Button
+						<Button variant="secondary" disabled={busy} onclick={() => void open(letter.id)}>
+							{t('dashboard.edit')}
+						</Button><Button
+							variant="ghost"
+							disabled={busy || full}
+							onclick={() => duplicate(letter.id)}
+						>
+							{t('letterEditor.duplicate')}
+						</Button><Button
 							variant="ghost"
 							disabled={busy}
 							onclick={() => {
 								deleting = letter.id;
 								deleteOpen = true;
-							}}>{t('letterEditor.remove')}</Button
+							}}
 						>
+							{t('letterEditor.remove')}
+						</Button>
 					</div>
 				</article>{/each}
 		</section>{/if}
@@ -193,8 +201,9 @@
 	})}
 >
 	<div class="actions">
-		<Button variant="ghost" onclick={() => (deleteOpen = false)}>{t('common.cancel')}</Button
-		><Button variant="danger" onclick={remove}>{t('letterEditor.remove')}</Button>
+		<Button variant="ghost" onclick={() => (deleteOpen = false)}>
+			{t('common.cancel')}
+		</Button><Button variant="danger" onclick={remove}>{t('letterEditor.remove')}</Button>
 	</div>
 </Dialog>
 

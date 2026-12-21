@@ -16,8 +16,9 @@
 			aria-label={t(`locale.${locale}`)}
 			{disabled}
 			onclick={() => setLocale(locale)}
-			>{t(locale === 'id' ? 'ui.languageId' : 'ui.languageEn')}</button
 		>
+			{t(locale === 'id' ? 'ui.languageId' : 'ui.languageEn')}
+		</button>
 	{/each}
 </div>
 

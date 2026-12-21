@@ -3,12 +3,9 @@
 	import Button from '#lib/ui/Button.svelte';
 </script>
 
-<svelte:head
-	><title>{t('privacy.title')}</title><meta
-		name="description"
-		content={t('privacy.description')}
-	/></svelte:head
->
+<svelte:head>
+	<title>{t('privacy.title')}</title><meta name="description" content={t('privacy.description')} />
+</svelte:head>
 
 <main id="main" tabindex="-1" class="site-container prose-page">
 	<h1>{t('privacy.heading')}</h1>

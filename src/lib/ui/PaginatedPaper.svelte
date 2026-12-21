@@ -122,8 +122,10 @@
 				fill="none"
 				stroke="currentColor"
 				stroke-width="1.75"
-				aria-hidden="true"><path d="m14 6-6 6 6 6" /></svg
+				aria-hidden="true"
 			>
+				<path d="m14 6-6 6 6 6" />
+			</svg>
 		</button>
 		<p role="status" aria-live="polite" aria-atomic="true">
 			{t('preview.pageCount', { page: activePage + 1, total })}
@@ -140,8 +142,10 @@
 				fill="none"
 				stroke="currentColor"
 				stroke-width="1.75"
-				aria-hidden="true"><path d="m10 6 6 6-6 6" /></svg
+				aria-hidden="true"
 			>
+				<path d="m10 6 6 6-6 6" />
+			</svg>
 		</button>
 	</div>
 	<div

@@ -217,8 +217,10 @@
 					type="submit"
 					variant="secondary"
 					loading={working === 'name'}
-					disabled={Boolean(working) || name.trim() === nameSaved}>{t('common.save')}</Button
+					disabled={Boolean(working) || name.trim() === nameSaved}
 				>
+					{t('common.save')}
+				</Button>
 			</form>
 			<p class="muted">
 				{[
@@ -231,9 +233,9 @@
 			{#if !account.user.verified}
 				<p class="notice">{t('account.unverifiedNotice')}</p>
 				{#if !resent}<div>
-						<Button variant="secondary" loading={busy} onclick={resend}
-							>{t('account.resend')}</Button
-						>
+						<Button variant="secondary" loading={busy} onclick={resend}>
+							{t('account.resend')}
+						</Button>
 					</div>{/if}
 			{/if}
 			<div>
@@ -253,9 +255,9 @@
 						<li>
 							<div>
 								{#if titles.has(share.cvId)}
-									<a href={resolve('/(app)/cv/[id]/edit', { id: share.cvId })}
-										>{titles.get(share.cvId) || t('dashboard.untitled')}</a
-									>
+									<a href={resolve('/(app)/cv/[id]/edit', { id: share.cvId })}>
+										{titles.get(share.cvId) || t('dashboard.untitled')}
+									</a>
 								{:else}<span>{t('account.shareUnknownCv')}</span>{/if}
 								<p class="muted">
 									{t(accessKey[share.access])} · {t('share.views', { count: share.viewCount })}
@@ -266,8 +268,10 @@
 									class="open"
 									href={resolve('/(share)/u/[slug]', { slug: share.slug })}
 									target="_blank"
-									rel="noopener noreferrer">/u/{share.slug}</a
+									rel="noopener noreferrer"
 								>
+									/u/{share.slug}
+								</a>
 							{/if}
 							{#if removingShare === share.cvId}
 								<div class="row" role="group" aria-label={t('share.removeConfirm')}>
@@ -276,19 +280,23 @@
 										variant="danger"
 										size="sm"
 										loading={working === `share-${share.cvId}`}
-										onclick={() => deleteShare(share.cvId)}>{t('share.remove')}</Button
+										onclick={() => deleteShare(share.cvId)}
 									>
-									<Button variant="ghost" size="sm" onclick={() => (removingShare = undefined)}
-										>{t('common.cancel')}</Button
-									>
+										{t('share.remove')}
+									</Button>
+									<Button variant="ghost" size="sm" onclick={() => (removingShare = undefined)}>
+										{t('common.cancel')}
+									</Button>
 								</div>
 							{:else}
 								<Button
 									variant="ghost"
 									size="sm"
 									disabled={Boolean(working)}
-									onclick={() => (removingShare = share.cvId)}>{t('share.remove')}</Button
+									onclick={() => (removingShare = share.cvId)}
 								>
+									{t('share.remove')}
+								</Button>
 							{/if}
 						</li>
 					{/each}
@@ -306,14 +314,15 @@
 					<div>
 						<!-- Full page navigation to the API (Google consent), not a SvelteKit route. -->
 						<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-						<a class="drive-link" href={driveConnectUrl('/akun')} data-sveltekit-reload
-							><svg
+						<a class="drive-link" href={driveConnectUrl('/akun')} data-sveltekit-reload>
+							<svg
 								class="drive-icon"
 								viewBox="0 0 87.3 78"
 								width="20"
 								height="18"
 								aria-hidden="true"
-								><path
+							>
+								<path
 									d="m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3L27.5 53H0c0 1.55.4 3.1 1.2 4.5z"
 									fill="#0066da"
 								/><path
@@ -331,23 +340,24 @@
 								/><path
 									d="M73.4 26.5 60.7 4.5c-.8-1.4-1.95-2.5-3.3-3.3L43.65 25 59.8 53h27.45c0-1.55-.4-3.1-1.2-4.5z"
 									fill="#ffba00"
-								/></svg
-							><span>{t('backup.driveConnect')}</span></a
-						>
+								/>
+							</svg><span>{t('backup.driveConnect')}</span>
+						</a>
 					</div>
 				{:else}
 					<Toggle label={t('backup.auto')} hint={t('backup.autoHint')} bind:checked={autoOn} />
 					{#if drive.fileUrl}
 						<!-- External link to the user's own file in Google Drive. -->
 						<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-						<a class="drive-link" href={drive.fileUrl} target="_blank" rel="noopener noreferrer"
-							><svg
+						<a class="drive-link" href={drive.fileUrl} target="_blank" rel="noopener noreferrer">
+							<svg
 								class="drive-icon"
 								viewBox="0 0 87.3 78"
 								width="20"
 								height="18"
 								aria-hidden="true"
-								><path
+							>
+								<path
 									d="m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3L27.5 53H0c0 1.55.4 3.1 1.2 4.5z"
 									fill="#0066da"
 								/><path
@@ -365,11 +375,13 @@
 								/><path
 									d="M73.4 26.5 60.7 4.5c-.8-1.4-1.95-2.5-3.3-3.3L43.65 25 59.8 53h27.45c0-1.55-.4-3.1-1.2-4.5z"
 									fill="#ffba00"
-								/></svg
-							><span>{t('backup.driveOpen')}</span><span aria-hidden="true">↗</span><span
-								class="sr-only">{t('a11y.opensNewTab')}</span
-							></a
-						>
+								/>
+							</svg><span>{t('backup.driveOpen')}</span><span aria-hidden="true">↗</span><span
+								class="sr-only"
+							>
+								{t('a11y.opensNewTab')}
+							</span>
+						</a>
 					{/if}
 					{#if drive.lastBackupAt}<p class="muted">
 							{t('backup.driveLast', { date: dateTime.format(new Date(drive.lastBackupAt)) })}
@@ -383,8 +395,10 @@
 									drive = drive && { ...drive, lastBackupAt: data.lastBackupAt };
 									void loadBackups();
 									toast.success(t('backup.driveSaved'));
-								})}>{t('backup.driveSave')}</Button
+								})}
 						>
+							{t('backup.driveSave')}
+						</Button>
 						<Button
 							variant="secondary"
 							loading={working === 'drive-restore'}
@@ -394,8 +408,10 @@
 									'drive-restore',
 									async () => restoreFrom(await driveClient.restore()),
 									restored
-								)}>{t('backup.driveRestore')}</Button
+								)}
 						>
+							{t('backup.driveRestore')}
+						</Button>
 						<Button
 							variant="ghost"
 							disabled={Boolean(working)}
@@ -408,8 +424,10 @@
 										fileUrl: null
 									};
 									toast.success(t('backup.driveDisconnected'));
-								})}>{t('backup.driveDisconnect')}</Button
+								})}
 						>
+							{t('backup.driveDisconnect')}
+						</Button>
 					</div>
 				{/if}
 			</section>
@@ -421,18 +439,18 @@
 			{#if confirmDelete}
 				<p role="alert"><strong>{t('account.deleteConfirm')}</strong></p>
 				<div class="row">
-					<Button variant="danger" loading={busy} onclick={remove}
-						>{t('account.deleteAction')}</Button
-					>
-					<Button variant="ghost" disabled={busy} onclick={() => (confirmDelete = false)}
-						>{t('common.cancel')}</Button
-					>
+					<Button variant="danger" loading={busy} onclick={remove}>
+						{t('account.deleteAction')}
+					</Button>
+					<Button variant="ghost" disabled={busy} onclick={() => (confirmDelete = false)}>
+						{t('common.cancel')}
+					</Button>
 				</div>
 			{:else}
 				<div>
-					<Button variant="ghost" onclick={() => (confirmDelete = true)}
-						>{t('account.deleteAction')}</Button
-					>
+					<Button variant="ghost" onclick={() => (confirmDelete = true)}>
+						{t('account.deleteAction')}
+					</Button>
 				</div>
 			{/if}
 		</section>

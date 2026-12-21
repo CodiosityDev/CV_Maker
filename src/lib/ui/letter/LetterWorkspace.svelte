@@ -156,15 +156,17 @@
 			<div class="actions">
 				<Button variant="secondary" onclick={reload}>{t('wizard.reload')}</Button><Button
 					variant="ghost"
-					onclick={() => store.keepLocalVersion()}>{t('wizard.keepLocal')}</Button
+					onclick={() => store.keepLocalVersion()}
 				>
+					{t('wizard.keepLocal')}
+				</Button>
 			</div>
 		</div>{/if}
 	{#if !hasLetter}<div class="site-container workspace-notice">
 			<h1>{t('letterEditor.missingLetter')}</h1>
-			<Button href={`/cv/${store.cv.id}/surat`} onclick={navigation.click}
-				>{t('letterEditor.backToLetters')}</Button
-			>
+			<Button href={`/cv/${store.cv.id}/surat`} onclick={navigation.click}>
+				{t('letterEditor.backToLetters')}
+			</Button>
 		</div>
 	{:else if loading}<p class="site-container notice" role="status">{t('common.loading')}</p>
 	{:else if loadFailed}<div class="site-container notice" role="alert">

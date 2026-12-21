@@ -55,7 +55,8 @@
 			<div class="highlights">
 				{#each group as option (`${option.ref.section}:${option.ref.id}`)}<label
 						class:chosen={selected(option.ref)}
-						><input
+					>
+						<input
 							type="checkbox"
 							data-testid="letter-highlight"
 							checked={selected(option.ref)}
@@ -63,17 +64,18 @@
 								letter.highlights.length >= LETTER_LIMITS.highlights}
 							aria-describedby="letter-highlight-limit"
 							onchange={(event) => highlight(option.ref, event.currentTarget.checked)}
-						/><span
-							><strong
-								>{section === 'skills'
+						/><span>
+							<strong>
+								{section === 'skills'
 									? t(
 											`letter.skillGroups.${option.ref.id === 'tools' ? 'tools' : option.ref.id === 'soft' ? 'soft' : 'hard'}`
 										)
-									: option.label}</strong
-							>{#if section === 'skills'}<small>{option.label}</small
-								>{:else if option.sublabel}<small>{option.sublabel}</small>{/if}</span
-						></label
-					>{/each}
+									: option.label}
+							</strong>{#if section === 'skills'}<small>
+									{option.label}
+								</small>{:else if option.sublabel}<small>{option.sublabel}</small>{/if}
+						</span>
+					</label>{/each}
 			</div>{/if}{/each}
 	{#if !options.length}<p class="hint">{t('letterEditor.noHighlights')}</p>{/if}
 </fieldset>
@@ -91,9 +93,9 @@
 	<ol class="examples">
 		{#each examples as example, index (index)}<li>
 				<p>{example}</p>
-				<Button variant="secondary" onclick={() => onchange({ motivation: example })}
-					>{t('letterEditor.useExample', { number: index + 1 })}</Button
-				>
+				<Button variant="secondary" onclick={() => onchange({ motivation: example })}>
+					{t('letterEditor.useExample', { number: index + 1 })}
+				</Button>
 			</li>{/each}
 	</ol>
 </details>
@@ -121,8 +123,8 @@
 				maxlength={LETTER_LIMITS.birthPlace}
 				oninput={(event) =>
 					onchange({ identity: { birthPlace: event.currentTarget.value } }, 'birthPlace')}
-			/><label class="native-field" for="letter-birth-date"
-				>{t('letterEditor.birthDate')}<input
+			/><label class="native-field" for="letter-birth-date">
+				{t('letterEditor.birthDate')}<input
 					id="letter-birth-date"
 					type="date"
 					value={letter.identity.birthDate ?? ''}
@@ -131,8 +133,8 @@
 							{ identity: { birthDate: event.currentTarget.value || undefined } },
 							'birthDate'
 						)}
-				/></label
-			><Textarea
+				/>
+			</label><Textarea
 				id="letter-address"
 				label={t('letterEditor.address')}
 				value={letter.identity.address}
