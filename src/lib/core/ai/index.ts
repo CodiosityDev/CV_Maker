@@ -23,7 +23,12 @@ import { incognito } from '../storage/index';
 import { LIMITS } from '../schema/limits';
 import type { CVDocument, Locale } from '../schema/types';
 import type { ExtractedCv } from '../scan/types';
-import { conciseSendText, redactContacts as redactContactsOnly, redactCvText } from './redact';
+import {
+	conciseSendText,
+	redactContacts as redactContactsOnly,
+	redactCvText,
+	redactProfile
+} from './redact';
 import {
 	AI_CONCISE_LIMITS,
 	AI_DEVICE_STORAGE_KEY,
@@ -70,11 +75,17 @@ const clipList = (items: readonly string[] | undefined, max: number, length: num
  * languages, awards and custom sections are never included.
  */
 export function aiProfileFromCv(cv: CVDocument): AiProfile {
+	// The user's own name inside a sentence ("Nadia memimpin…") goes too.
+	const name = clip(cv.personal.fullName, LIMITS.fullName);
+	const ownName = name.includes(' ')
+		? new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi')
+		: undefined;
+	const nameless = (value: string) => (ownName ? value.replace(ownName, '') : value);
 	const bullets = (items: readonly string[]) =>
-		clipList(items, AI_PROFILE_LIMITS.bulletsPerItem, LIMITS.bullet);
+		clipList(items.map(nameless), AI_PROFILE_LIMITS.bulletsPerItem, LIMITS.bullet);
 	const skills = (items: readonly string[]) =>
 		clipList(items, AI_PROFILE_LIMITS.skillsPerGroup, LIMITS.title);
-	return {
+	return redactProfile({
 		locale: cv.locale,
 		targetRole: clip(cv.targetRole, LIMITS.title),
 		education: cv.education
@@ -121,8 +132,8 @@ export function aiProfileFromCv(cv: CVDocument): AiProfile {
 			AI_PROFILE_LIMITS.certifications,
 			LIMITS.title
 		),
-		summary: clip(cv.summary, LIMITS.summary)
-	};
+		summary: clip(nameless(cv.summary), LIMITS.summary)
+	});
 }
 
 /** True when the CV has enough for the task to give a useful answer (enable the AI button). */

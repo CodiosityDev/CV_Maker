@@ -14,6 +14,8 @@ import { driveClient, driveConnectUrl, type Result } from '../account/index';
 import {
 	ACCOUNT_HINT_STORAGE_KEY,
 	AUTO_BACKUP_STORAGE_KEY,
+	BACKUP_ERROR_STORAGE_KEY,
+	BACKUP_OWNER_STORAGE_KEY,
 	DRIVE_SYNCED_STORAGE_KEY,
 	LAST_BACKUP_STORAGE_KEY
 } from '../account/hint';
@@ -57,23 +59,48 @@ async function backupFile(): Promise<{ file: unknown; latest: string } | null> {
 	return { file: JSON.parse(await blob.text()) as unknown, latest: list[0]!.updatedAt };
 }
 
-/** Saves the backup file to the user's Google Drive (must be connected). */
-export async function backupToDrive() {
-	// A new device must first take in what is already on Drive, or its (few) CVs would replace the
-	// backup of the other device. An unreadable Drive file does not block saving a fresh one.
-	if (!driveSynced()) {
-		const merged = await mergeFromDrive();
-		if (!merged.ok && merged.error !== 'invalid') return merged;
-	}
+/**
+ * True when the CVs in this browser belong to another account (someone else signed in here
+ * before). They are not backed up by themselves: they would land in the wrong person's Drive.
+ * A browser without an owner, or without CVs, now belongs to `accountId`.
+ */
+export async function otherAccountsCvs(accountId: string | null | undefined): Promise<boolean> {
+	if (!accountId) return false;
+	const owner = read(BACKUP_OWNER_STORAGE_KEY);
+	if (owner === accountId) return false;
+	if (owner && (await cvRepo.list()).length) return true;
+	write(BACKUP_OWNER_STORAGE_KEY, accountId);
+	return false;
+}
+
+/**
+ * Saves the backup file to the user's Google Drive (must be connected). `accountId`: the user
+ * pressed the button, so the CVs on this device are theirs from now on.
+ */
+export async function backupToDrive(options: { accountId?: string; automatic?: boolean } = {}) {
+	// Always take in what is on Drive first, or two devices would replace each other's CVs.
+	const synced = driveSynced();
+	const merged = await mergeFromDrive();
+	// An unreadable Drive file does not block saving a fresh one. Only an automatic backup from a
+	// device that never read the file leaves it alone.
+	if (!merged.ok && (merged.error !== 'invalid' || (options.automatic && !synced))) return merged;
 	const data = await backupFile();
 	if (!data) return { ok: false, error: 'invalid' } as const;
 	const result = await driveClient.save(data.file);
-	if (result.ok)
+	if (result.ok) {
 		write(
 			LAST_BACKUP_STORAGE_KEY,
 			JSON.stringify({ at: new Date().toISOString(), latest: data.latest })
 		);
+		write(BACKUP_ERROR_STORAGE_KEY, null);
+		if (options.accountId) write(BACKUP_OWNER_STORAGE_KEY, options.accountId);
+	}
 	return result;
+}
+
+/** Why the last automatic backup failed, or null when it worked (shown on the Akun page). */
+export function lastBackupError(): string | null {
+	return read(BACKUP_ERROR_STORAGE_KEY);
 }
 
 /** Restores a backup file into this browser (existing ids are added as copies). */
@@ -139,7 +166,9 @@ export async function driveStartup(): Promise<DriveStartup> {
 	const none: DriveStartup = { restored: 0, promptConnect: false };
 	if (incognito.active || read(ACCOUNT_HINT_STORAGE_KEY) !== '1') return none;
 	const status = await driveClient.status();
-	if (!status.ok || !status.data.available) return none;
+	if (!status.ok || !status.data.available || status.data.needsVerification) return none;
+	// Before anything is added here: decides whose CVs these are.
+	await otherAccountsCvs(status.data.account);
 	if (!status.data.connected) {
 		return { restored: 0, promptConnect: true };
 	}
@@ -191,9 +220,11 @@ export const autoBackup = {
 				return false;
 			const status = await driveClient.status();
 			if (!status.ok || !status.data.connected) return false;
-			// Never replace the Drive backup before this device took it in (see backupToDrive).
-			if (!driveSynced() && !(await mergeFromDrive()).ok) return false;
-			return (await backupToDrive()).ok;
+			if (await otherAccountsCvs(status.data.account)) return false;
+			const result = await backupToDrive({ automatic: true });
+			// Being offline fixes itself; anything else the user should know about.
+			if (!result.ok && result.error !== 'offline') write(BACKUP_ERROR_STORAGE_KEY, result.error);
+			return result.ok;
 		} finally {
 			running = false;
 		}

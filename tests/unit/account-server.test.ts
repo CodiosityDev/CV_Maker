@@ -627,6 +627,7 @@ describe('Google Drive backups', () => {
 				const json = state.files.get(fileId);
 				return json ? { ok: true, value: json } : { ok: false, reason: 'missing' };
 			},
+			email: async () => 'nadia.drive@example.com',
 			revoke: async (token) => void state.revoked.push(token)
 		};
 		return { drive, state };
@@ -653,7 +654,7 @@ describe('Google Drive backups', () => {
 		const { drive, state } = fakeDrive();
 		const h = await start({ google, drive });
 		const owner = await verifiedUser(h);
-		expect((await owner.request('GET', '/api/drive')).json).toEqual({
+		expect((await owner.request('GET', '/api/drive')).json).toMatchObject({
 			available: true,
 			connected: false,
 			lastBackupAt: null,

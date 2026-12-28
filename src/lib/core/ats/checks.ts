@@ -4,6 +4,7 @@
  */
 import type { CVDocument, DateRange, SectionKey } from '../schema/types';
 import { sanitizeUrl } from '../security/url';
+import { visibleCv } from '../layout/index';
 import { isValidPhone } from '../wizard/phone';
 import type { WizardStepId } from '../wizard/steps';
 import type { AtsCheck, AtsGrade, AtsReport, CheckId, CheckLevel, CheckTarget } from './types';
@@ -207,7 +208,9 @@ function plainLength(cv: CVDocument): number {
 }
 
 /** Runs every check. `kind` matters: a creative CV gets an "ATS fit" warning. */
-export function analyzeCv(cv: CVDocument): AtsReport {
+export function analyzeCv(document: CVDocument): AtsReport {
+	// Score what the reader gets: hidden sections do not count.
+	const cv = visibleCv(document);
 	const checks: AtsCheck[] = [];
 	const add = (id: CheckId, level: CheckLevel, target: CheckTarget, params?: AtsCheck['params']) =>
 		checks.push({ id, level, messageKey: `ats.checks.${id}`, target, params });

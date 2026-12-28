@@ -10,7 +10,7 @@
  * forge it — GCM rejects any edit), not a secret from someone who studies the app's code. The
  * backup JSON is UNTRUSTED on the way back in: the caller imports it with `backupRepo.import`.
  */
-import { deflateSync, inflateSync } from 'fflate';
+import { deflateSync, Inflate } from 'fflate';
 
 const PREFIX = 'CVMKR1:';
 const SUFFIX = ':END';
@@ -44,6 +44,28 @@ function fromBase64(text: string): Uint8Array<ArrayBuffer> | undefined {
 	} catch {
 		return undefined;
 	}
+}
+
+/** Inflates in small steps and stops at the limit: a tiny file can unpack to gigabytes. */
+function inflateCapped(data: Uint8Array): Uint8Array | null {
+	const chunks: Uint8Array[] = [];
+	let size = 0;
+	const inflate = new Inflate((chunk) => {
+		size += chunk.length;
+		if (size <= MAX_JSON_BYTES) chunks.push(chunk);
+	});
+	const step = 1024;
+	for (let i = 0; i < data.length; i += step) {
+		inflate.push(data.subarray(i, i + step), i + step >= data.length);
+		if (size > MAX_JSON_BYTES) return null;
+	}
+	const out = new Uint8Array(size);
+	let at = 0;
+	for (const chunk of chunks) {
+		out.set(chunk, at);
+		at += chunk.length;
+	}
+	return out;
 }
 
 /** The ASCII block to embed for a backup JSON text. */
@@ -86,9 +108,8 @@ export async function readCvPayload(pdf: Uint8Array): Promise<string | null> {
 			await appKey(),
 			bytes.subarray(12)
 		);
-		const json = inflateSync(new Uint8Array(plain));
-		if (json.length > MAX_JSON_BYTES) return null;
-		return new TextDecoder().decode(json);
+		const json = inflateCapped(new Uint8Array(plain));
+		return json && new TextDecoder().decode(json);
 	} catch {
 		return null;
 	}

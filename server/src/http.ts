@@ -1,5 +1,6 @@
 /** Small HTTP helpers shared by the API routes (no framework). */
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { isIPv6 } from 'node:net';
 import type { AiQuota } from '../../src/lib/core/ai/types';
 
 export const DEFAULT_MAX_BODY_BYTES = 32 * 1024;
@@ -32,11 +33,30 @@ export function send(
 	res.end(json);
 }
 
-/** Client IP: nginx sets X-Real-IP (Cloudflare's CF-Connecting-IP after real_ip). */
+/**
+ * The address that per-IP limits count. One IPv6 customer gets a whole /64 (2^64 addresses), so
+ * IPv6 is counted per /64; an IPv4 address written as IPv6 (::ffff:1.2.3.4) is counted as IPv4.
+ */
+export function ipGroup(ip: string): string {
+	const address = ip.trim().split('%')[0] ?? '';
+	if (!isIPv6(address)) return address;
+	// The URL parser writes every spelling of an address the same way (lowercase, dotted part as hex).
+	const [head = '', tail] = new URL(`http://[${address}]/`).hostname.slice(1, -1).split('::');
+	const left = head ? head.split(':') : [];
+	const right = tail ? tail.split(':') : [];
+	const groups = [...left, ...Array<string>(8 - left.length - right.length).fill('0'), ...right];
+	if (groups.slice(0, 5).every((group) => group === '0') && groups[5] === 'ffff') {
+		const [high = 0, low = 0] = groups.slice(6).map((group) => parseInt(group, 16));
+		return [high >> 8, high & 255, low >> 8, low & 255].join('.');
+	}
+	return `${groups.slice(0, 4).join(':')}::/64`;
+}
+
+/** Client IP for limits: nginx sets X-Real-IP (Cloudflare's CF-Connecting-IP after real_ip). */
 export function clientIp(req: IncomingMessage): string {
 	const header = req.headers['x-real-ip'];
 	const value = Array.isArray(header) ? header[0] : header;
-	return value?.trim() || req.socket.remoteAddress || 'unknown';
+	return ipGroup(value?.trim() || req.socket.remoteAddress || '') || 'unknown';
 }
 
 /**

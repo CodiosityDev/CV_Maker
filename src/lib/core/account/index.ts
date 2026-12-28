@@ -25,6 +25,7 @@ import {
 
 export const ACCOUNT_ERROR_CODES = [
 	'invalid',
+	'tooLarge',
 	'credentials',
 	'exists',
 	'weak',
@@ -146,9 +147,10 @@ async function call<T>(
 		return data === null ? { ok: false, error: 'failed' } : { ok: true, data };
 	}
 	const code = (json as { error?: unknown } | undefined)?.error;
-	if (isErrorCode(code)) return { ok: false, error: code };
+	if (isErrorCode(code) && response.status !== 413) return { ok: false, error: code };
 	if (response.status === 401) return { ok: false, error: 'unauthenticated' };
 	if (response.status === 404) return { ok: false, error: 'notFound' };
+	if (response.status === 413) return { ok: false, error: 'tooLarge' };
 	if (response.status === 429) return { ok: false, error: 'busy' };
 	// No JSON from our API: the proxy answered because the server is down or restarting.
 	return { ok: false, error: response.status >= 500 ? 'unavailable' : 'failed' };
@@ -264,18 +266,25 @@ export function createAccountClients(fetcher: Fetch = (...args) => globalThis.fe
 	};
 
 	const driveClient = {
-		status: () =>
-			call(fetcher, 'GET', '/drive', undefined, (raw) => {
+		/** `email`: also ask Google which account is connected (Akun page only). */
+		status: ({ email = false } = {}) =>
+			call(fetcher, 'GET', email ? '/drive?email=1' : '/drive', undefined, (raw) => {
 				const data = raw as {
 					available?: unknown;
 					connected?: unknown;
 					lastBackupAt?: unknown;
 					fileUrl?: unknown;
+					needsVerification?: unknown;
+					account?: unknown;
+					email?: unknown;
 				} | null;
 				if (!data) return null;
 				return {
 					available: data.available === true,
 					connected: data.connected === true,
+					needsVerification: data.needsVerification === true,
+					account: typeof data.account === 'string' ? data.account : null,
+					email: typeof data.email === 'string' ? data.email : null,
 					lastBackupAt: typeof data.lastBackupAt === 'string' ? data.lastBackupAt : null,
 					// Only Google Drive links are shown as "Lihat di Google Drive".
 					fileUrl:

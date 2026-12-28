@@ -469,19 +469,37 @@
 		}
 	}
 
+	/**
+	 * Before deleting everything: on a shared computer the next person must not find the account
+	 * open. False when that failed (offline, server down); the data is deleted all the same.
+	 */
+	async function signOutForWipe(): Promise<boolean> {
+		if (localStorage.getItem(ACCOUNT_HINT_STORAGE_KEY) !== '1') return true;
+		const [{ account }, cloud, publish] = await Promise.all([
+			import('#lib/core/account/session.svelte.ts'),
+			import('#lib/core/backup/cloud.ts'),
+			import('#lib/core/share/publish.ts')
+		]);
+		cloud.autoBackup.cancel();
+		publish.shareSync.reset();
+		return account.logout();
+	}
+
 	async function wipe(event: SubmitEvent) {
 		event.preventDefault();
 		if (busy || wipeText.trim().toUpperCase() !== t('dashboard.wipeWord')) return;
 		const startedInIncognito = incognito.active;
 		busy = true;
 		try {
+			const signedOut = startedInIncognito || (await signOutForWipe().catch(() => false));
 			await storage.wipeAll();
 			clearLetterOffers(!startedInIncognito);
 			resetAiSession();
 			theme.reset();
 			if (!active) return;
 			forgetCv();
-			toast.success(t('dashboard.wipeDone'));
+			if (signedOut) toast.success(t('dashboard.wipeDone'));
+			else toast.error(t('dashboard.wipeStillSignedIn'));
 			await refresh();
 		} catch {
 			if (active) toast.error(t('dashboard.actionError'));

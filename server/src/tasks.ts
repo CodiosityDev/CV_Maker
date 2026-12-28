@@ -12,7 +12,7 @@ import type { ChatMessage } from './ai';
 import { LIMITS } from '../../src/lib/core/schema/limits';
 import { normalize as normalizeKeywords } from '../../src/lib/core/ats/keywords';
 import { normalize } from '../../src/lib/core/suggest/match';
-import { redactContacts } from '../../src/lib/core/ai/redact';
+import { redactContacts, redactProfile } from '../../src/lib/core/ai/redact';
 import {
 	AI_CONCISE_LIMITS,
 	AI_CONVERT_LIMITS,
@@ -152,7 +152,7 @@ export function buildMessages(request: AiRequest): ChatMessage[] {
 			highlights: input.highlights.map(redactContacts),
 			motivation: redactContacts(input.motivation),
 			availability: input.availability,
-			profile: input.profile
+			profile: redactProfile(input.profile)
 		};
 		return [
 			{
@@ -217,7 +217,7 @@ export function buildMessages(request: AiRequest): ChatMessage[] {
 			role: 'system',
 			content: `${BASE_RULES(profile.locale)}\n\n${TASK_RULES[task](profile)}`
 		},
-		{ role: 'user', content: `PROFILE JSON:\n${JSON.stringify(profile)}` }
+		{ role: 'user', content: `PROFILE JSON:\n${JSON.stringify(redactProfile(profile))}` }
 	];
 }
 

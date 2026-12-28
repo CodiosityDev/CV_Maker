@@ -10,6 +10,8 @@
  *   await shareClient.save(cv.id, { access, settings, snapshot, photo, ... });
  */
 import * as v from 'valibot';
+import { visibleCv } from '../layout/index';
+import { LIMITS } from '../schema/limits';
 import { loadCvDocument } from '../schema/migrations';
 import type { CVDocument } from '../schema/types';
 
@@ -117,12 +119,29 @@ export function isSlugShaped(slug: string): boolean {
 }
 
 /**
- * The CV as it leaves the device: hidden contact fields emptied, cover letters and the local
+ * A copy with only what the finished CV shows: no hidden sections, no cover letters, and the name
+ * instead of the private title ("CV buat PT X"). Goes into downloaded PDFs and shared links. Pure.
+ */
+export function readerCopy(cv: CVDocument): CVDocument {
+	const copy = structuredClone(visibleCv(cv));
+	delete copy.letters;
+	// ATS CVs never show the photo, so it must not travel along unseen.
+	if (copy.kind !== 'creative') delete copy.personal.photoAssetId;
+	copy.title =
+		[copy.personal.fullName, copy.targetRole]
+			.map((part) => part?.trim())
+			.filter(Boolean)
+			.join(' – ')
+			.slice(0, LIMITS.cvTitle) || 'CV';
+	return copy;
+}
+
+/**
+ * The CV as it leaves the device: `readerCopy`, with hidden contact fields emptied and the local
  * photo reference removed (the photo travels separately, only when `showPhoto`). Pure.
  */
 export function buildShareSnapshot(cv: CVDocument, settings: ShareSettings): CVDocument {
-	const copy = structuredClone(cv);
-	delete copy.letters;
+	const copy = readerCopy(cv);
 	const personal = copy.personal;
 	delete personal.photoAssetId;
 	if (!settings.showEmail) personal.email = '';
@@ -132,6 +151,12 @@ export function buildShareSnapshot(cv: CVDocument, settings: ShareSettings): CVD
 		delete personal.province;
 	}
 	return copy;
+}
+
+/** A stored snapshot, stripped again for the visitor (older links still hold hidden sections). */
+export function cleanSharedSnapshot(raw: unknown, settings: ShareSettings): unknown {
+	const loaded = loadCvDocument(raw);
+	return loaded.ok ? buildShareSnapshot(loaded.cv, settings) : raw;
 }
 
 /** The owner's view of one shared CV (GET /api/shares). */

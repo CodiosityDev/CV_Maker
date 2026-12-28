@@ -17,6 +17,7 @@ import { PAGE_LAYOUT_STYLE, PAGE_WIDTH_PX } from '#lib/core/pagination/index.ts'
 import { capturePages, helveticaFont } from '#lib/core/pdf/capture.ts';
 import { parseTrueType, type TrueTypeFont } from '#lib/core/pdf/truetype.ts';
 import { encodeCvPayload } from '#lib/core/pdf/payload.ts';
+import { readerCopy } from '#lib/core/share/index.ts';
 
 /** Plus Jakarta Sans (creative templates): static files in /static/fonts/pdf (OFL), 400/600/700. */
 const jakartaKey = (weight: number, italic: boolean) => {
@@ -102,7 +103,8 @@ export async function createCvPdf(
 		const captured = await capturePages(pages, pickFont);
 		let data: string | undefined;
 		if (options.embedData !== false) {
-			const backup = await backupRepo.export([cv.id]);
+			// Only what the PDF shows: the receiver of the file could read the rest out of it.
+			const backup = await backupRepo.export([cv.id], readerCopy);
 			data = await encodeCvPayload(await backup.text());
 		}
 		const bytes = buildPdf({
@@ -112,7 +114,7 @@ export async function createCvPdf(
 			lang: cv.locale,
 			protect: options.protect !== false,
 			info: {
-				title: [cv.personal.fullName, cv.targetRole].filter(Boolean).join(' – ') || cv.title,
+				title: [cv.personal.fullName, cv.targetRole].filter(Boolean).join(' – ') || 'CV',
 				author: cv.personal.fullName || undefined,
 				subject: 'Curriculum Vitae'
 			}
