@@ -5,6 +5,9 @@ import { HOME_RECENT_STORAGE_KEY } from '../home/index';
 import {
 	ACCOUNT_HINT_STORAGE_KEY,
 	AUTO_BACKUP_STORAGE_KEY,
+	BACKUP_ERROR_STORAGE_KEY,
+	BACKUP_OWNER_STORAGE_KEY,
+	DELETED_CVS_STORAGE_KEY,
 	DRIVE_SYNCED_STORAGE_KEY,
 	LAST_BACKUP_STORAGE_KEY
 } from '../account/hint';
@@ -17,6 +20,7 @@ import { cleanText } from '../schema/schema';
 import type { CVDocument, CVKind, CVMeta, Locale } from '../schema/types';
 import { processPhoto, type ProcessedPhoto } from '../security/photo';
 import type { StorageBackend, StorageMode } from './backend';
+import { rememberDeleted } from './deleted';
 import { broadcast } from './sync';
 
 /**
@@ -91,7 +95,10 @@ export const LOCAL_STORAGE_KEYS = [
 	ACCOUNT_HINT_STORAGE_KEY,
 	AUTO_BACKUP_STORAGE_KEY,
 	DRIVE_SYNCED_STORAGE_KEY,
-	LAST_BACKUP_STORAGE_KEY
+	LAST_BACKUP_STORAGE_KEY,
+	DELETED_CVS_STORAGE_KEY,
+	BACKUP_OWNER_STORAGE_KEY,
+	BACKUP_ERROR_STORAGE_KEY
 ] as const;
 
 /** `personal.photoAssetId` of an untrusted stored record, if it is a string. */
@@ -216,6 +223,8 @@ export function createRepositories(getBackend: () => Promise<StorageBackend>): {
 			// Raw record: the photo goes even if the CV itself no longer validates.
 			const photoId = rawPhotoId(await backend.getCv(id));
 			await backend.deleteCv(id);
+			// Not in incognito: nothing is left on the computer.
+			if (backend.mode === 'indexeddb') rememberDeleted(id);
 			if (photoId && !(await referencedPhotoIds(backend)).has(photoId)) {
 				await backend.deleteAsset(photoId);
 			}

@@ -7,8 +7,8 @@ import { strFromU8, unzipSync } from 'fflate';
 import { ScanError, type ExtractedCv } from './types';
 import { estimatePages, normalizeLines } from './text';
 
-/** Largest XML part we inflate (a long CV is < 1 MB of XML). */
-const MAX_PART_BYTES = 8 * 1024 * 1024;
+/** Most XML we inflate from one file, all parts together (a long CV is < 1 MB of XML). */
+const MAX_XML_BYTES = 4 * 1024 * 1024;
 
 const ENTITY: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
 
@@ -32,7 +32,8 @@ interface PartText {
 }
 
 // One token per tag we care about, or a run of text. Other tags are matched and ignored.
-const TOKEN = /<(\/?)([\w:]+)[^>]*?(\/?)>|([^<]+)/g;
+// `[^<>]`: a "<" is never part of a tag, so a file full of them cannot make the search quadratic.
+const TOKEN = /<(\/?)([\w:]{1,64})[^<>]*?(\/?)>|([^<]+)/g;
 
 /** Text of one WordprocessingML part, one paragraph per line; list items start with "• ". */
 export function wordXmlToText(xml: string): PartText {
@@ -104,13 +105,15 @@ const CONTACT = /[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,24}|(?:\+62|62|0)8\d[\d\s.-
 export function extractDocx(bytes: Uint8Array): ExtractedCv {
 	let files: Record<string, Uint8Array>;
 	let images = 0;
+	let xmlBytes = 0;
 	try {
 		files = unzipSync(bytes, {
 			filter(file) {
 				if (/^word\/media\//.test(file.name)) images += 1;
 				const wanted =
 					file.name === 'word/document.xml' || /^word\/(header|footer)\d*\.xml$/.test(file.name);
-				if (wanted && file.originalSize > MAX_PART_BYTES) throw new ScanError('damaged');
+				if (wanted) xmlBytes += file.originalSize;
+				if (xmlBytes > MAX_XML_BYTES) throw new ScanError('damaged');
 				return wanted;
 			}
 		});

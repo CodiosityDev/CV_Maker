@@ -10,11 +10,13 @@ const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const REVOKE_URL = 'https://oauth2.googleapis.com/revoke';
 const UPLOAD_URL = 'https://www.googleapis.com/upload/drive/v3/files';
 const FILES_URL = 'https://www.googleapis.com/drive/v3/files';
+const ABOUT_URL = 'https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)';
 export const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
 export const DRIVE_FILE_NAME = 'CV Maker – cadangan.json';
 
 export type DriveResult<T> =
-	{ ok: true; value: T } | { ok: false; reason: 'unauthorized' | 'missing' | 'failed' };
+	| { ok: true; value: T }
+	| { ok: false; reason: 'unauthorized' | 'missing' | 'tooLarge' | 'failed' };
 
 export interface DriveClient {
 	connectUrl(state: string, challenge: string, loginHint?: string): string;
@@ -24,8 +26,29 @@ export interface DriveClient {
 	accessToken(refreshToken: string): Promise<DriveResult<string>>;
 	/** Creates the backup file, or replaces its content when `fileId` still exists. */
 	upload(accessToken: string, fileId: string | null, json: string): Promise<DriveResult<string>>;
-	download(accessToken: string, fileId: string): Promise<DriveResult<string>>;
+	/** 'tooLarge' = more than `maxBytes` (the user can put anything in their own Drive file). */
+	download(accessToken: string, fileId: string, maxBytes: number): Promise<DriveResult<string>>;
+	/** Email address of the connected Google account, or null. */
+	email(accessToken: string): Promise<string | null>;
 	revoke(refreshToken: string): Promise<void>;
+}
+
+/** The body as text, or null as soon as it is larger than `maxBytes` (never fully in memory). */
+async function readCapped(response: Response, maxBytes: number): Promise<string | null> {
+	const chunks: Uint8Array[] = [];
+	let size = 0;
+	const reader = response.body?.getReader();
+	while (reader) {
+		const { done, value } = await reader.read();
+		if (done) break;
+		size += value.byteLength;
+		if (size > maxBytes) {
+			await reader.cancel().catch(() => {});
+			return null;
+		}
+		chunks.push(value);
+	}
+	return Buffer.concat(chunks).toString('utf8');
 }
 
 export function createDriveClient(options: {
@@ -138,16 +161,32 @@ export function createDriveClient(options: {
 				return failure(500);
 			}
 		},
-		async download(accessToken, fileId) {
+		async download(accessToken, fileId, maxBytes) {
 			try {
 				const response = await doFetch(`${FILES_URL}/${encodeURIComponent(fileId)}?alt=media`, {
 					headers: { Authorization: `Bearer ${accessToken}` },
 					signal: timeout()
 				});
 				if (!response.ok) return failure(response.status);
-				return { ok: true, value: await response.text() };
+				const text = await readCapped(response, maxBytes);
+				return text === null ? { ok: false, reason: 'tooLarge' } : { ok: true, value: text };
 			} catch {
 				return failure(500);
+			}
+		},
+		async email(accessToken) {
+			try {
+				const response = await doFetch(ABOUT_URL, {
+					headers: { Authorization: `Bearer ${accessToken}` },
+					signal: timeout()
+				});
+				const json = (await response.json().catch(() => null)) as {
+					user?: { emailAddress?: unknown };
+				} | null;
+				const email = json?.user?.emailAddress;
+				return response.ok && typeof email === 'string' ? email : null;
+			} catch {
+				return null;
 			}
 		},
 		async revoke(refreshToken) {

@@ -1,7 +1,7 @@
 /**
  * Daily counters. `consume` takes one unit from several scopes at once (device + IP + global) and
- * rolls back if any scope is full; `refund` gives units back when the AI call fails, so users
- * only pay for answers they actually received.
+ * rolls back if any scope is full; `refund` gives units back when the AI could not be reached.
+ * `refundAnswered` is for answers that were paid for but could not be used.
  */
 /**
  * device/ip/global: AI uses · issue: new device tokens per IP · bonus: extra uses earned from ads
@@ -22,6 +22,9 @@ export type QuotaScope =
 	| 'lite'
 	| 'liteip'
 	| 'liteall'
+	// Unusable AI answers whose use was given back (per device; run / light check).
+	| 'back'
+	| 'liteback'
 	// Accounts (scope column is VARCHAR(8)).
 	| 'login'
 	| 'loginbad'
@@ -84,6 +87,24 @@ export async function refund(
 	day: string
 ): Promise<void> {
 	for (const key of keys) await store.decrement(key.scope, key.subject, day);
+}
+
+/** Unusable answers per device per day that do not cost the user a use. */
+export const ANSWERED_REFUNDS = 3;
+
+/**
+ * The AI answered, but the answer could not be used. It has been paid for, so the IP and global
+ * counters (the cost limits) keep it. The user still gets the use back, a few times a day: without
+ * that cap, text that makes the model answer badly on purpose would be free forever.
+ */
+export async function refundAnswered(
+	store: QuotaStore,
+	key: QuotaKey,
+	scope: 'back' | 'liteback',
+	day: string
+): Promise<void> {
+	if (await store.increment(scope, key.subject, day, ANSWERED_REFUNDS))
+		await refund(store, [key], day);
 }
 
 /** For development and tests. Counters are lost on restart. */

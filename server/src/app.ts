@@ -40,7 +40,7 @@ import {
 	visitorSubject,
 	wibDay
 } from './identity';
-import { consume, refund, type QuotaKey, type QuotaStore } from './quota';
+import { consume, refund, refundAnswered, type QuotaKey, type QuotaStore } from './quota';
 import {
 	buildConciseMessages,
 	buildMessages,
@@ -165,6 +165,7 @@ export function createApp(deps: AppDeps) {
 		if (full) throw new HttpError(503, 'unavailable');
 
 		const started = now();
+		let answered = false;
 		try {
 			const reply = await liteProvider.complete(buildConciseMessages(request.concise), {
 				maxTokens: conciseMaxTokens(request.concise),
@@ -172,6 +173,7 @@ export function createApp(deps: AppDeps) {
 				// Rating needs consistency, not creativity.
 				temperature: 0.1
 			});
+			answered = true;
 			const result = parseConcise(request.concise, reply.text);
 			log({
 				event: 'ai.lite',
@@ -183,7 +185,8 @@ export function createApp(deps: AppDeps) {
 			if (!result) throw new HttpError(502, 'failed');
 			return { result, lite: await liteLeft(device) };
 		} catch (error) {
-			await refund(store, keys, day);
+			if (answered) await refundAnswered(store, keys[0]!, 'liteback', day);
+			else await refund(store, keys, day);
 			if (error instanceof HttpError) throw error;
 			log({ event: 'ai.lite', task: 'concise', ms: now() - started, ok: false });
 			throw new HttpError(503, 'unavailable');
@@ -230,7 +233,7 @@ export function createApp(deps: AppDeps) {
 		return answer(request, keys, day, device);
 	}
 
-	/** Calls the model and checks its answer. On any failure the use is given back. */
+	/** Calls the model and checks its answer. On failure the use is given back (see `refundAnswered`). */
 	async function answer(
 		request: AiRequest,
 		keys: QuotaKey[],
@@ -238,12 +241,14 @@ export function createApp(deps: AppDeps) {
 		device: string
 	): Promise<{ result: AiResult; quota: AiQuota }> {
 		const started = now();
+		let answered = false;
 		try {
 			const long = request.task === 'convert';
 			const reply = await provider.complete(buildMessages(request), {
 				maxTokens: maxTokensFor(request),
 				...(long ? { timeoutMs: LONG_TASK_TIMEOUT_MS } : {})
 			});
+			answered = true;
 			const result = parseAnswer(request, reply.text);
 			log({
 				event: 'ai.run',
@@ -255,7 +260,8 @@ export function createApp(deps: AppDeps) {
 			if (!result) throw new HttpError(502, 'failed');
 			return { result, quota: await quotaFor(device) };
 		} catch (error) {
-			await refund(store, keys, day);
+			if (answered) await refundAnswered(store, keys[0]!, 'back', day);
+			else await refund(store, keys, day);
 			if (error instanceof HttpError) throw error;
 			log({ event: 'ai.run', task: request.task, ms: now() - started, ok: false });
 			throw new HttpError(503, 'unavailable');

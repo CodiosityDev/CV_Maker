@@ -10,10 +10,10 @@ export const privacyEn: PrivacyMessages = {
 			'CV Maker only asks for access to files it creates and cannot read anything else in your Drive. The access token is stored encrypted, the backup file only passes through the server on its way, and you can disconnect at any time.',
 		accountTitle: 'Account (optional)',
 		accountCopy:
-			'You only need an account to share a CV by link. The server stores your email, your name (if given), a password hash (never the password) or your Google account ID, and login sessions as hashes. Google sign-in only asks for your name and email. Your email is only used to confirm it and to reset your password. Sessions use one essential HttpOnly cookie that is only sent to this site.',
+			'You only need an account to share a CV by link. The server stores your email, your name (if given), a password hash (never the password) or your Google account ID, and login sessions as hashes. Google sign-in only asks for your name and email. Your email is only used to confirm it and to reset your password. Google Drive can only be connected after the email is confirmed. Sessions use one essential HttpOnly cookie that is only sent to this site.',
 		shareTitle: 'Shared CVs',
 		shareCopy:
-			'When you press Save & share, a copy of that CV is stored on the CV Maker server as you chose: phone, email, city and photo are only included if you turn them on, and cover letters are never included. You choose who can see it (private, anyone with the link, or public) and can add a password or an expiry date. Links that are not public are marked so search engines do not index them. The server counts views without storing visitors’ IP addresses. Reports from visitors are stored without the reporter’s identity.',
+			'When you press Save & share, a copy of that CV is stored on the CV Maker server as you chose: phone, email, city and photo are only included if you turn them on, and cover letters and sections you hide are never included. You choose who can see it (private, anyone with the link, or public) and can add a password or an expiry date. Links that are not public are marked so search engines do not index them. The view counter does not store visitors’ IP addresses, but technical server logs may record them for a while for security. Reports from visitors are stored without the reporter’s identity.',
 		accountDeleteCopy:
 			'You can stop sharing or delete the copy from the server at any time, and permanently delete your account with all its links on the Account page. CVs on your device are kept.',
 		convertCopy:
@@ -25,13 +25,14 @@ export const privacyEn: PrivacyMessages = {
 		description:
 			'How CV Maker stores data on your device and how to delete it through browser settings.',
 		heading: 'CV data privacy',
-		intro: 'CV data and photos are stored in the browser on the device you use.',
+		intro:
+			'CV data and photos are stored in the browser on the device you use, unless you share a CV or connect Google Drive.',
 		storageTitle: 'Stored in your browser, account optional',
 		storageCopy:
-			'CV data and your language preference are stored in your browser. Every feature works without an account, and CVs are not synced between devices.',
+			'CV data and your language preference are stored in your browser. Every feature except sharing links and Drive backups works without an account. CVs only appear on another device if you connect your own Google Drive.',
 		trackingTitle: 'No third-party trackers',
 		trackingCopy:
-			'CV Maker pages do not include third-party trackers. Fonts are served by this site. CV content is sent only if you agree to AI assistance or choose to share a CV.',
+			'CV Maker pages do not include third-party trackers. Fonts are served by this site. CV content is sent only if you agree to AI assistance, share a CV, or connect Google Drive for backups.',
 		aiTitle: 'AI assistance',
 		aiCopy:
 			'AI assistance is optional and only runs after you click its button and agree. Your target role, education and grades, experience, organisations, projects, skills, certifications, summary, and CV language go through the CV Maker server to a third-party AI provider. Your name, email, phone, city, links, and photo are not sent. CV content is not stored on the server. Anonymous usage counters are kept for 7 days.',

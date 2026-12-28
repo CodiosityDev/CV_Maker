@@ -791,7 +791,7 @@ export const appId = {
 		simpleLayout: 'Word dan teks memakai tata letak sederhana agar mudah dibaca portal kerja.',
 		pdf: 'PDF untuk melamar',
 		pdfHint:
-			'Langsung tersimpan sebagai file PDF. PDF ini bisa diunggah lagi di CV Saya untuk diedit.',
+			'Langsung tersimpan sebagai file PDF. PDF ini bisa diunggah lagi di CV Saya untuk diedit, tanpa surat lamaran dan bagian yang kamu sembunyikan.',
 		pdfAtsHint: 'PDF ini berisi teks asli sehingga terbaca ATS.',
 		docx: 'Word (.docx)',
 		docxHint: 'Untuk portal kerja yang meminta file Word.',
@@ -818,7 +818,7 @@ export const appId = {
 		saved: 'PDF tersimpan.',
 		pdfError: 'PDF belum bisa dibuat. Coba lagi.',
 		editableNote:
-			'PDF langsung disimpan ke folder pilihanmu (tanpa menu cetak). Teksnya tetap terbaca ATS, dan file ini bisa diunggah lagi di CV Saya untuk diedit.',
+			'PDF langsung disimpan ke folder pilihanmu (tanpa menu cetak). Teksnya tetap terbaca ATS, dan file ini bisa diunggah lagi di CV Saya untuk diedit. Surat lamaran dan bagian yang kamu sembunyikan tidak ikut di dalam file.',
 		printFallback:
 			'CV ini memakai huruf di luar alfabet Latin, jadi PDF dibuat lewat menu cetak browser agar semua huruf tampil. PDF dari menu cetak tidak bisa diunggah ulang untuk diedit.',
 		lock: 'Kunci PDF agar tidak bisa diedit di aplikasi lain',
@@ -914,7 +914,9 @@ export const appId = {
 		wipeWord: 'HAPUS',
 		wipeInput: 'Ketik {word} untuk melanjutkan.',
 		wipeInputLabel: 'Kata konfirmasi',
-		wipeDone: 'Semua data CV di perangkat ini dihapus.'
+		wipeDone: 'Semua data CV di perangkat ini dihapus.',
+		wipeStillSignedIn:
+			'Data di perangkat ini sudah dihapus, tetapi akunmu belum keluar karena server tidak bisa dihubungi. Buka halaman Akun lalu tekan Keluar.'
 	},
 	account: {
 		nameLabel: 'Nama',
@@ -978,6 +980,7 @@ export const appId = {
 		needSignIn: 'Masuk dulu untuk membuka halaman ini.',
 		errors: {
 			invalid: 'Periksa lagi isian yang ditandai.',
+			tooLarge: 'Ukurannya terlalu besar untuk dikirim. Coba kecilkan atau hapus foto CV.',
 			credentials: 'Email atau kata sandi salah.',
 			exists: 'Email ini sudah terdaftar. Masuk atau atur ulang kata sandi.',
 			weak: 'Kata sandi terlalu mudah ditebak. Pilih yang lain.',
@@ -1078,6 +1081,14 @@ export const appId = {
 		driveDisconnect: 'Putuskan Drive',
 		driveDisconnected: 'Google Drive diputus.',
 		driveUnavailable: 'Google Drive belum tersedia.',
+		driveNeedsVerification:
+			'Konfirmasi emailmu dulu sebelum menghubungkan Google Drive. Ini mencegah orang lain memakai emailmu untuk menerima cadangan CV-mu.',
+		driveAccount: 'Terhubung ke Google Drive milik {email}.',
+		otherAccount:
+			'CV di perangkat ini terakhir dipakai oleh akun lain, jadi tidak dicadangkan otomatis ke Drive-mu. Jika semua CV ini milikmu, tekan Simpan ke Drive.',
+		autoFailed: 'Cadangan otomatis terakhir gagal. Tekan Simpan ke Drive untuk mencoba lagi.',
+		autoTooLarge:
+			'Cadangan otomatis terakhir gagal karena ukurannya lebih dari 5 MB. Hapus CV atau foto yang tidak dipakai, lalu tekan Simpan ke Drive.',
 		drivePromptTitle: 'Hubungkan Google Drive-mu',
 		drivePromptBody:
 			'Dengan Google Drive terhubung, CV-mu dicadangkan otomatis dan langsung muncul lagi saat kamu masuk di perangkat lain. CV Maker hanya bisa melihat file yang ia buat sendiri.',

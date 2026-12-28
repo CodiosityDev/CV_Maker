@@ -12,7 +12,8 @@ import { sniffImageType } from '../security/image-type';
 import { processPhoto } from '../security/photo';
 import type { CVDocument } from '../schema/types';
 import type { StorageBackend, StoredAsset } from './backend';
-import { broadcast } from './sync';
+import { deletedCvs } from './deleted';
+import { broadcast, notifyThisTab } from './sync';
 
 export const BACKUP_FORMAT = 'cvmaker-backup';
 export const BACKUP_VERSION = 1;
@@ -66,8 +67,11 @@ export interface ImportResult {
 }
 
 export interface BackupRepository {
-	/** JSON backup of the given CVs (or all) including their photos. */
-	export(ids?: string[]): Promise<Blob>;
+	/**
+	 * JSON backup of the given CVs (or all) including their photos. `prepare` changes each CV before
+	 * it is written (a PDF carries only what the CV shows, see `readerCopy`).
+	 */
+	export(ids?: string[], prepare?: (cv: CVDocument) => CVDocument): Promise<Blob>;
 	/**
 	 * Restore from a backup file. Throws `BackupError` for unusable files.
 	 * `merge`: a CV whose id is already here is NOT copied — it is replaced when the file has a newer
@@ -160,13 +164,13 @@ export function createBackupRepository(
 	}
 
 	return {
-		async export(ids) {
+		async export(ids, prepare = (cv) => cv) {
 			const backend = await getBackend();
 			const wanted = ids ? new Set(ids) : undefined;
 			const cvs: CVDocument[] = [];
 			for (const raw of await backend.getAllCvs()) {
 				const result = loadCvDocument(raw);
-				if (result.ok && (!wanted || wanted.has(result.cv.id))) cvs.push(result.cv);
+				if (result.ok && (!wanted || wanted.has(result.cv.id))) cvs.push(prepare(result.cv));
 			}
 			const assets: BackupAsset[] = [];
 			const assetIds = new Set(
@@ -226,6 +230,7 @@ export function createBackupRepository(
 			}
 			const storedAssets = new Map<string, string>();
 
+			const deleted = merge ? deletedCvs() : new Map<string, string>();
 			const result: ImportResult = { imported: 0, skipped: 0, copied: 0, updated: 0, ids: [] };
 			for (const raw of parsed.cvs.slice(0, BACKUP_LIMITS.maxCvs)) {
 				const loaded = loadCvDocument(raw);
@@ -244,6 +249,9 @@ export function createBackupRepository(
 						cv.id = newId();
 						result.copied += 1;
 					}
+				} else if (merge && cv.updatedAt <= (deleted.get(cv.id) ?? '')) {
+					// Deleted on this device after that version was saved: it must not come back.
+					continue;
 				}
 
 				const photoId = cv.personal.photoAssetId;
@@ -263,7 +271,10 @@ export function createBackupRepository(
 
 				await backend.putCv(cv);
 				existing.set(cv.id, cv.updatedAt);
-				broadcast({ type: 'cv-saved', id: cv.id, updatedAt: cv.updatedAt });
+				const saved = { type: 'cv-saved', id: cv.id, updatedAt: cv.updatedAt } as const;
+				broadcast(saved);
+				// The CV may be open in THIS tab's editor, which must not overwrite the newer version.
+				if (replaces) notifyThisTab(saved);
 				if (replaces) result.updated += 1;
 				else result.imported += 1;
 				result.ids.push(cv.id);

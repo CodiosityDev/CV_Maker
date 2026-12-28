@@ -41,6 +41,8 @@ const HEADINGS: Record<ScanSection, readonly string[]> = {
 		'pengalaman magang',
 		'pengalaman profesional',
 		'riwayat pekerjaan',
+		'riwayat kerja',
+		'riwayat pengalaman',
 		'magang',
 		'experience',
 		'work experience',
@@ -48,11 +50,13 @@ const HEADINGS: Record<ScanSection, readonly string[]> = {
 		'internship',
 		'internships',
 		'internship experience',
-		'employment history'
+		'employment history',
+		'work history'
 	],
 	organizations: [
 		'organisasi',
 		'pengalaman organisasi',
+		'riwayat organisasi',
 		'kepanitiaan',
 		'kegiatan',
 		'aktivitas',
@@ -95,6 +99,14 @@ const HEADINGS: Record<ScanSection, readonly string[]> = {
 	languages: ['bahasa', 'kemampuan bahasa', 'languages', 'language skills']
 };
 
+/** Words that only describe a heading: "Pendidikan Formal", "Keahlian Teknis", "Relevant Experience". */
+const QUALIFIERS = new Set(
+	(
+		'formal nonformal non informal terakhir terkait relevan singkat utama teknis tambahan lainnya ' +
+		'lain khusus akademik relevant additional other key core technical selected brief'
+	).split(' ')
+);
+
 const HEADING_INDEX: [string, ScanSection][] = (
 	Object.entries(HEADINGS) as [ScanSection, readonly string[]][]
 )
@@ -105,6 +117,23 @@ const HEADING_INDEX: [string, ScanSection][] = (
 const EMAIL = /[^\s@<>()[\]:;,]{1,64}@[^\s@<>()[\]:;,]{1,190}\.[a-z]{2,24}/gi;
 const PHONE =
 	/(?:\+62|\b62|\b0)\s?8\d{1,2}[\s.-]?\d{3,4}[\s.-]?\d{3,5}\b|\+\d{1,3}[\s.-]?\(?\d{2,4}\)?[\s.-]?\d{3,4}[\s.-]?\d{3,4}\b/;
+/** Any other way to write a number: "(021) 555-1234", "0812 / 3456 / 7890", "+62 (812) 3456-7890". */
+const PHONE_LIKE = /(?:\+|\(|\b)\d[\d ()./‐-–-]{6,22}\d/g;
+
+/** True when the text has a phone number, however it is written. */
+export function hasPhone(text: string): boolean {
+	if (PHONE.test(text)) return true;
+	return (text.match(PHONE_LIKE) ?? []).some((match) => {
+		const digits = match.replace(/\D/g, '');
+		// Starts like a number people dial, and is not a date range ("01/2020 - 03/2021").
+		return (
+			/^(?:\+|\(?0|\(?62)/.test(match) &&
+			digits.length >= 9 &&
+			digits.length <= 15 &&
+			!/(?<!\d)(?:19|20)\d{2}(?!\d)/.test(match)
+		);
+	});
+}
 const LINKEDIN = /linkedin/i;
 const YEAR = /\b(?:19[89]\d|20\d{2})\b/;
 const BULLET = /^(?:[•●▪◦‣∙·○■□➢➤►▶✓✔\-–—*\uE000-\uF8FF]|\d{1,2}[.)](?=\s))\s*/u;
@@ -154,7 +183,15 @@ export function headingSection(line: string): ScanSection | undefined {
 	const words = simplify(raw).split(' ').filter(Boolean);
 	if (!words.length || words.length > 5) return undefined;
 	const text = words.join(' ');
-	const exact = (value: string) => HEADING_INDEX.find(([phrase]) => phrase === value)?.[1];
+	const phrase = (value: string) => HEADING_INDEX.find(([known]) => known === value)?.[1];
+	const exact = (value: string) =>
+		phrase(value) ??
+		phrase(
+			value
+				.split(' ')
+				.filter((word) => !QUALIFIERS.has(word))
+				.join(' ')
+		);
 	// "Pengalaman Kerja & Magang", "Organisasi dan Kepanitiaan": every part is a heading.
 	const parts = text.split(/ (?:&|dan|and) /);
 	const first = exact(parts[0] ?? '');
@@ -216,7 +253,7 @@ export function analyzeScan(cv: ExtractedCv): ScanReport {
 	const emails = text.match(EMAIL) ?? [];
 	const contact = {
 		email: emails.length > 0,
-		phone: PHONE.test(text),
+		phone: hasPhone(text),
 		linkedin: LINKEDIN.test(text)
 	};
 

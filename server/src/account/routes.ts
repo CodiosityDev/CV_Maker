@@ -38,12 +38,14 @@ import {
 import type { QuotaScope, QuotaStore } from '../quota';
 import { ACCOUNT_LIMITS, isEmailShaped, safeNext } from '../../../src/lib/core/account/index';
 import {
+	cleanSharedSnapshot,
 	isSlugShaped,
 	MAX_SHARED_CVS,
 	parseShareSaveRequest,
 	REPORT_REASONS,
 	SHARE_LIMITS,
-	type ShareInfo
+	type ShareInfo,
+	type ShareSaveRequest
 } from '../../../src/lib/core/share/index';
 import { sniffImageType } from '../../../src/lib/core/security/image-type';
 import {
@@ -57,7 +59,7 @@ import {
 } from './crypto';
 import { pkceChallenge, type GoogleClient } from './google';
 import { accountEmail, reportEmail, type Mailer } from './mail';
-import type { AccountStore, ShareRecord, UserRecord } from './store';
+import type { AccountStore, DriveLink, ShareRecord, UserRecord } from './store';
 import { cleanBackupFile } from './backup-file';
 import type { DriveClient } from './drive';
 import { open as openSecret, seal } from './secret-box';
@@ -77,17 +79,24 @@ const PHOTO_MAX_BYTES = 320 * 1024;
 /** Per day. */
 const LIMITS = {
 	loginPerIp: 60,
+	/** Wrong passwords for one email from one IP. Kept per IP so a stranger cannot lock the owner out… */
 	badLoginsPerEmail: 10,
+	/** …with a high ceiling for all IPs together against guessing from many addresses. */
+	badLoginsPerEmailTotal: 200,
 	registerPerIp: 10,
 	mailsPerUser: 5,
 	mailsPerIp: 20,
 	sharePasswordPerIp: 20,
+	/** Wrong passwords for one link, all visitors together. */
+	badSharePasswords: 300,
 	reportsPerIp: 10,
 	/** Drive backups per user per day. */
 	backupsPerUser: 50
 } as const;
-/** Per minute, in memory. */
-const BURST_PER_MINUTE = 20;
+/** Per minute and IP, in memory. Campus and office networks share one IP; the daily limits do the rest. */
+const BURST_PER_MINUTE = { read: 120, write: 40 } as const;
+/** Snapshot of a blocked link after its owner deleted it (see `removeShare`). */
+const EMPTY_SNAPSHOT = '{}';
 const WEAK_PASSWORDS = new Set([
 	'12345678',
 	'123456789',
@@ -178,6 +187,11 @@ function safeDecode(value: string): string {
 		return '';
 	}
 }
+/** 'EENVELOPE', 'ETIMEDOUT', …: SMTP error MESSAGES can contain the recipient's address. */
+const errorCode = (error: unknown): string => {
+	const code = (error as { code?: unknown } | null)?.code;
+	return typeof code === 'string' ? code : 'unknown';
+};
 const normalizeEmail = (value: unknown): string => asString(value).trim().toLowerCase();
 
 function validPassword(password: string): boolean {
@@ -201,16 +215,17 @@ export function createAccountRoutes(deps: AccountDeps) {
 	const log = deps.log ?? (() => {});
 	const bursts = new Map<string, { minute: number; count: number }>();
 
-	function burst(ip: string): void {
+	function burst(ip: string, kind: keyof typeof BURST_PER_MINUTE): void {
 		const minute = Math.floor(now() / 60_000);
-		const entry = bursts.get(ip);
+		const key = `${kind}|${ip}`;
+		const entry = bursts.get(key);
 		if (!entry || entry.minute !== minute) {
 			if (bursts.size > 10_000) bursts.clear();
-			bursts.set(ip, { minute, count: 1 });
+			bursts.set(key, { minute, count: 1 });
 			return;
 		}
 		entry.count += 1;
-		if (entry.count > BURST_PER_MINUTE) throw new HttpError(429, 'busy');
+		if (entry.count > BURST_PER_MINUTE[kind]) throw new HttpError(429, 'busy');
 	}
 
 	/** Uses one of today's `limit` for `subject`; false when none is left. */
@@ -257,11 +272,7 @@ export function createAccountRoutes(deps: AccountDeps) {
 			await mailer.send({ to: user.email, ...email });
 			log({ event: 'account.mail', kind });
 		} catch (error) {
-			log({
-				event: 'account.mail_failed',
-				kind,
-				message: error instanceof Error ? error.message : 'unknown'
-			});
+			log({ event: 'account.mail_failed', kind, code: errorCode(error) });
 			throw new HttpError(503, 'unavailable');
 		}
 	}
@@ -314,10 +325,16 @@ export function createAccountRoutes(deps: AccountDeps) {
 		if (!(await take('login', subject('ip', ip), LIMITS.loginPerIp)))
 			throw new HttpError(429, 'busy');
 		const emailKey = subject('email', email);
-		if ((await quota.used('loginbad', emailKey, wibDay(now()))) >= LIMITS.badLoginsPerEmail)
+		const emailIpKey = subject('emailip', `${ip}|${email}`);
+		const day = wibDay(now());
+		if (
+			(await quota.used('loginbad', emailIpKey, day)) >= LIMITS.badLoginsPerEmail ||
+			(await quota.used('loginbad', emailKey, day)) >= LIMITS.badLoginsPerEmailTotal
+		)
 			throw new HttpError(429, 'busy');
 		const user = await accounts.userByEmail(email);
 		if (!(await verifyPassword(password, user?.passwordHash ?? null)) || !user) {
+			await take('loginbad', emailIpKey, Number.MAX_SAFE_INTEGER);
 			await take('loginbad', emailKey, Number.MAX_SAFE_INTEGER);
 			throw new HttpError(401, 'credentials');
 		}
@@ -356,7 +373,8 @@ export function createAccountRoutes(deps: AccountDeps) {
 		if (!isEmailShaped(email)) throw new HttpError(400, 'invalid');
 		const user = await accounts.userByEmail(email);
 		// Same answer for unknown emails; a limit hit for a real account is not revealed either.
-		if (user) await sendLink(user, 'reset', asLocale(body.locale), ip).catch(() => {});
+		// Not awaited: sending takes a moment, and a slower answer would reveal that the email exists.
+		if (user) void sendLink(user, 'reset', asLocale(body.locale), ip).catch(() => {});
 		return { ok: true };
 	}
 
@@ -376,6 +394,8 @@ export function createAccountRoutes(deps: AccountDeps) {
 		});
 		await accounts.deleteUserSessions(userId);
 		await accounts.deleteUserTokens(userId, 'reset');
+		// Whoever knew the old password may have connected THEIR Drive: backups must not go there.
+		await dropDrive(userId);
 		const user = await accounts.userById(userId);
 		if (!user) throw new HttpError(400, 'expired');
 		log({ event: 'account.reset' });
@@ -440,6 +460,10 @@ export function createAccountRoutes(deps: AccountDeps) {
 					passwordHash: null
 				});
 				await accounts.deleteUserSessions(existing.id);
+				await accounts.deleteUserTokens(existing.id, 'verify');
+				await accounts.deleteUserTokens(existing.id, 'reset');
+				// Also their Google Drive, or every backup of the real owner would land in it.
+				await dropDrive(existing.id);
 				return { ...existing, googleSub: sub, emailVerified: true, passwordHash: null };
 			}
 			await accounts.updateUser(existing.id, { googleSub: sub });
@@ -512,6 +536,42 @@ export function createAccountRoutes(deps: AccountDeps) {
 		return user;
 	}
 
+	const queues = new Map<string, Promise<unknown>>();
+	/** Runs `task` after the user's earlier ones, so requests at the same time cannot pass the limit. */
+	async function oneAtATime<T>(userId: string, task: () => Promise<T>): Promise<T> {
+		const run = (queues.get(userId) ?? Promise.resolve()).then(task, task);
+		const settled = run.catch(() => {});
+		queues.set(userId, settled);
+		try {
+			return await run;
+		} finally {
+			if (queues.get(userId) === settled) queues.delete(userId);
+		}
+	}
+
+	/**
+	 * Deletes a shared CV. A link the team blocked keeps an EMPTY record (no CV, no photo): it stays
+	 * blocked and keeps counting, so deleting and sharing again does not undo the block.
+	 */
+	async function removeShare(req: IncomingMessage, cvId: string) {
+		const user = await requireUser(req);
+		await oneAtATime(user.id, async () => {
+			const existing = await accounts.share(user.id, cvId);
+			if (!existing?.blocked) return accounts.deleteShare(user.id, cvId);
+			await accounts.saveShare({
+				...existing,
+				access: 'private',
+				discoverable: false,
+				snapshot: EMPTY_SNAPSHOT,
+				photo: null,
+				passwordHash: null,
+				updatedAt: now()
+			});
+		});
+		log({ event: 'share.deleted' });
+		return { ok: true };
+	}
+
 	async function saveShare(req: IncomingMessage, cvId: string) {
 		const user = await requireVerified(req);
 		const request = parseShareSaveRequest(
@@ -519,6 +579,10 @@ export function createAccountRoutes(deps: AccountDeps) {
 			now()
 		);
 		if (!request || !validPhoto(request.photo)) throw new HttpError(400, 'invalid');
+		return oneAtATime(user.id, () => storeShare(user, cvId, request));
+	}
+
+	async function storeShare(user: UserRecord, cvId: string, request: ShareSaveRequest) {
 		const existing = await accounts.share(user.id, cvId);
 		if (!existing && (await accounts.sharesOf(user.id)).length >= MAX_SHARES_PER_USER)
 			throw new HttpError(403, 'limit');
@@ -595,14 +659,20 @@ export function createAccountRoutes(deps: AccountDeps) {
 			if (req.method !== 'POST') throw new HttpError(401, 'password');
 			const body = asObject(await readJson(req, { maxBytes: SMALL_BODY }));
 			const password = asString(body.password);
-			if (!(await take('sharepw', subject('share', `${ip}|${slug}`), LIMITS.sharePasswordPerIp)))
+			const linkKey = subject('sharelink', share.id);
+			if (
+				(await quota.used('sharepw', linkKey, wibDay(now()))) >= LIMITS.badSharePasswords ||
+				!(await take('sharepw', subject('share', `${ip}|${slug}`), LIMITS.sharePasswordPerIp))
+			)
 				throw new HttpError(429, 'busy');
 			if (
 				!password ||
 				password.length > SHARE_LIMITS.passwordMax ||
 				!(await verifyPassword(password, share.passwordHash))
-			)
+			) {
+				await take('sharepw', linkKey, Number.MAX_SAFE_INTEGER);
 				throw new HttpError(401, 'password');
+			}
 		}
 		await accounts.countView(share.id);
 		const indexable = share.access === 'public' && share.discoverable;
@@ -610,7 +680,8 @@ export function createAccountRoutes(deps: AccountDeps) {
 			res,
 			200,
 			{
-				snapshot: JSON.parse(share.snapshot) as unknown,
+				// Links saved before hidden sections were removed on upload are cleaned here.
+				snapshot: cleanSharedSnapshot(JSON.parse(share.snapshot), share.settings),
 				photo: share.photo,
 				allowDownload: share.settings.allowDownload,
 				discoverable: indexable
@@ -649,10 +720,7 @@ export function createAccountRoutes(deps: AccountDeps) {
 		log({ event: 'share.reported', reason });
 		// Tell the team (never blocks or fails the visitor's report).
 		void notifyReport(share.id, share.slug, reason).catch((error: unknown) =>
-			log({
-				event: 'share.report_mail_failed',
-				message: error instanceof Error ? error.message : 'unknown'
-			})
+			log({ event: 'share.report_mail_failed', code: errorCode(error) })
 		);
 		return { ok: true };
 	}
@@ -682,6 +750,24 @@ export function createAccountRoutes(deps: AccountDeps) {
 	}
 
 	const accessTokens = new Map<string, { token: string; until: number }>();
+
+	/** Forgets the user's Google Drive and gives the access back to Google. */
+	async function dropDrive(userId: string): Promise<void> {
+		const link = await accounts.driveLink(userId);
+		accessTokens.delete(userId);
+		if (!link) return;
+		await accounts.deleteDriveLink(userId);
+		const refreshToken = openSecret(config.appSecret, link.token);
+		// Not awaited: a slow Google must not hold up a login. Our copy is already gone.
+		if (refreshToken && drive) void drive.revoke(refreshToken).catch(() => {});
+	}
+
+	/** Saves progress on `link`, unless it was disconnected or replaced while Google was busy. */
+	async function updateDriveLink(userId: string, link: DriveLink, patch: Partial<DriveLink>) {
+		if ((await accounts.driveLink(userId))?.token !== link.token)
+			throw new HttpError(409, 'reconnect');
+		await accounts.saveDriveLink(userId, { ...link, ...patch });
+	}
 
 	function driveStart(req: IncomingMessage, res: ServerResponse, user: UserRecord) {
 		const next = safeNext(
@@ -727,7 +813,7 @@ export function createAccountRoutes(deps: AccountDeps) {
 			});
 		const user = await sessionUser(req);
 		// The Drive must be connected by the same logged-in user who started.
-		if (!drive || !user || user.id !== saved.u) return back('failed');
+		if (!drive || !user || user.id !== saved.u || !user.emailVerified) return back('failed');
 		const refreshToken = await drive.connect(code, verifier);
 		if (!refreshToken) return back('failed');
 		const existing = await accounts.driveLink(user.id);
@@ -765,7 +851,7 @@ export function createAccountRoutes(deps: AccountDeps) {
 	}
 
 	async function driveBackup(req: IncomingMessage) {
-		const user = await requireUser(req);
+		const user = await requireVerified(req);
 		if (!(await take('drive', user.id, LIMITS.backupsPerUser))) throw new HttpError(429, 'busy');
 		const clean = await readBackupBody(req);
 		const { link, token } = await driveAccess(user.id);
@@ -779,19 +865,20 @@ export function createAccountRoutes(deps: AccountDeps) {
 			throw new HttpError(503, 'unavailable');
 		}
 		const lastBackupAt = now();
-		await accounts.saveDriveLink(user.id, { ...link, fileId: result.value, lastBackupAt });
+		await updateDriveLink(user.id, link, { fileId: result.value, lastBackupAt });
 		log({ event: 'drive.backup', cvs: clean.cvCount });
 		return { lastBackupAt: new Date(lastBackupAt).toISOString() };
 	}
 
 	async function driveRestore(req: IncomingMessage, res: ServerResponse) {
-		const user = await requireUser(req);
+		const user = await requireVerified(req);
 		const { link, token } = await driveAccess(user.id);
 		if (!link.fileId) throw new HttpError(404, 'notFound');
-		const result = await drive!.download(token, link.fileId);
+		const result = await drive!.download(token, link.fileId, BACKUP_LIMITS.maxFileBytes);
 		if (!result.ok) {
 			if (result.reason === 'missing') throw new HttpError(404, 'notFound');
 			if (result.reason === 'unauthorized') throw new HttpError(409, 'reconnect');
+			if (result.reason === 'tooLarge') throw new HttpError(422, 'invalid');
 			throw new HttpError(503, 'unavailable');
 		}
 		// The file may have been edited in Drive: clean it like any upload.
@@ -802,22 +889,25 @@ export function createAccountRoutes(deps: AccountDeps) {
 
 	async function driveDisconnect(req: IncomingMessage) {
 		const user = await requireUser(req);
-		const link = await accounts.driveLink(user.id);
-		if (link) {
-			const refreshToken = openSecret(config.appSecret, link.token);
-			if (refreshToken && drive) await drive.revoke(refreshToken);
-			await accounts.deleteDriveLink(user.id);
-		}
-		accessTokens.delete(user.id);
+		await dropDrive(user.id);
 		log({ event: 'drive.disconnected' });
 		return { ok: true };
 	}
 
 	async function driveStatus(req: IncomingMessage) {
 		const user = await sessionUser(req);
-		const link = user ? await accounts.driveLink(user.id) : null;
+		const link = user?.emailVerified ? await accounts.driveLink(user.id) : null;
+		// Only the Akun page asks for the address: it costs a request to Google.
+		const wantsEmail = new URL(req.url ?? '/', 'http://local').searchParams.get('email') === '1';
+		const access = user && link && wantsEmail ? await driveAccess(user.id).catch(() => null) : null;
 		return {
 			available: Boolean(drive),
+			/** Drive works only for a confirmed email, so nobody can wait in an account made with yours. */
+			needsVerification: user !== null && !user.emailVerified,
+			/** Whose session this is (a random id), so the browser notices a different account. */
+			account: user?.id ?? null,
+			/** The Google account the backups go to. */
+			email: access ? await drive!.email(access.token) : null,
 			connected: Boolean(link),
 			lastBackupAt: link?.lastBackupAt ? new Date(link.lastBackupAt).toISOString() : null,
 			/** Opens the backup file in the user's own Drive (only they can open it). */
@@ -844,7 +934,7 @@ export function createAccountRoutes(deps: AccountDeps) {
 			const isDrive = path === '/api/drive' || path.startsWith('/api/drive/');
 			if (!isAuth && !shareMatch && !publicMatch && !isDrive) return false;
 
-			burst(ip);
+			burst(ip, method === 'GET' ? 'read' : 'write');
 			// GETs change nothing (Google's callback is a top-level navigation from accounts.google.com).
 			if (method !== 'GET') assertSameOrigin(req, config.appOrigin);
 
@@ -857,6 +947,10 @@ export function createAccountRoutes(deps: AccountDeps) {
 						const user = await sessionUser(req);
 						if (!user) {
 							redirect(res, '/masuk?next=%2Fakun');
+							return true;
+						}
+						if (!user.emailVerified) {
+							redirect(res, '/akun?drive=failed');
 							return true;
 						}
 						driveStart(req, res, user);
@@ -923,7 +1017,10 @@ export function createAccountRoutes(deps: AccountDeps) {
 				if (!cvId) {
 					if (method !== 'GET') throw new HttpError(404, 'notFound');
 					const user = await requireUser(req);
-					send(res, 200, { shares: (await accounts.sharesOf(user.id)).map(shareInfo) });
+					const shares = (await accounts.sharesOf(user.id)).filter(
+						(share) => share.snapshot !== EMPTY_SNAPSHOT
+					);
+					send(res, 200, { shares: shares.map(shareInfo) });
 					return true;
 				}
 				if (!CV_ID_PATTERN.test(cvId)) throw new HttpError(400, 'invalid');
@@ -937,10 +1034,7 @@ export function createAccountRoutes(deps: AccountDeps) {
 					return true;
 				}
 				if (method === 'DELETE') {
-					const user = await requireUser(req);
-					await accounts.deleteShare(user.id, cvId);
-					log({ event: 'share.deleted' });
-					send(res, 200, { ok: true });
+					send(res, 200, await removeShare(req, cvId));
 					return true;
 				}
 				throw new HttpError(404, 'notFound');

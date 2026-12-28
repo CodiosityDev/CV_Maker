@@ -52,7 +52,17 @@ const parts = (text: string) =>
 		.map((p) => p.replace(/^[()[\]]+|[()[\]]+$/g, '').trim())
 		.filter(Boolean);
 
+/** The points that fit in one item; the rest (and the full text of cut points) goes to `rest`. */
+function takeBullets(lines: readonly string[], rest: string[]): string[] {
+	rest.push(...lines.slice(LIMITS.bulletsPerItem));
+	const kept = lines.slice(0, LIMITS.bulletsPerItem);
+	rest.push(...kept.filter((line) => line.length > LIMITS.bullet));
+	return kept.map((line) => clip(line, LIMITS.bullet));
+}
+
 interface Block {
+	/** The heading lines as written (with dates), for what does not fit. */
+	lines: string[];
 	head: string[];
 	dates?: FoundDates;
 	bullets: string[];
@@ -71,7 +81,7 @@ function blocks(lines: readonly string[]): Block[] {
 		const longSentence = line.length > 90 || /[.!]$/.test(line);
 		if (isBullet || (current && longSentence && !dates)) {
 			if (!current) {
-				current = { head: [], bullets: [] };
+				current = { lines: [], head: [], bullets: [] };
 				out.push(current);
 			}
 			current.bullets.push(line);
@@ -82,10 +92,11 @@ function blocks(lines: readonly string[]): Block[] {
 			current.bullets.length > 0 ||
 			(dates !== undefined && current.dates !== undefined);
 		if (startNew) {
-			current = { head: [], bullets: [] };
+			current = { lines: [], head: [], bullets: [] };
 			out.push(current);
 		}
 		const block = current as Block;
+		block.lines.push(line);
 		if (dates && !block.dates) {
 			block.dates = dates;
 			if (dates.rest) block.head.push(dates.rest);
@@ -96,7 +107,7 @@ function blocks(lines: readonly string[]): Block[] {
 
 const emptyDates = () => ({ current: false });
 
-function education(block: Block): CvDraft['education'][number] {
+function education(block: Block, rest: string[]): CvDraft['education'][number] {
 	const text = block.head.join(' | ');
 	const gpa = text.match(GPA);
 	const withoutGpa = gpa ? text.replace(gpa[0], ' ') : text;
@@ -116,11 +127,11 @@ function education(block: Block): CvDraft['education'][number] {
 		gpa: gpa?.[1]?.replace(',', '.') ?? '',
 		gpaScale: gpa?.[2]?.replace(',', '.') ?? '',
 		dates: block.dates?.range ?? emptyDates(),
-		highlights: block.bullets.map((b) => clip(b, LIMITS.bullet)).slice(0, LIMITS.bulletsPerItem)
+		highlights: takeBullets(block.bullets, rest)
 	};
 }
 
-function experience(block: Block): CvDraft['experience'][number] {
+function experience(block: Block, rest: string[]): CvDraft['experience'][number] {
 	const text = block.head.join(' | ');
 	const pieces = parts(text);
 	const companyIndex = pieces.findIndex((p) => COMPANY.test(p));
@@ -134,11 +145,11 @@ function experience(block: Block): CvDraft['experience'][number] {
 		company: clip(company ?? '', LIMITS.title),
 		location: clip(location, LIMITS.short),
 		dates: block.dates?.range ?? emptyDates(),
-		bullets: block.bullets.map((b) => clip(b, LIMITS.bullet)).slice(0, LIMITS.bulletsPerItem)
+		bullets: takeBullets(block.bullets, rest)
 	};
 }
 
-function organization(block: Block): CvDraft['organizations'][number] {
+function organization(block: Block, rest: string[]): CvDraft['organizations'][number] {
 	const pieces = parts(block.head.join(' | '));
 	const role = pieces.find((p) => ORG_ROLE.test(p)) ?? pieces[1] ?? '';
 	const name = pieces.find((p) => p !== role) ?? '';
@@ -146,19 +157,17 @@ function organization(block: Block): CvDraft['organizations'][number] {
 		name: clip(name, LIMITS.title),
 		role: clip(role, LIMITS.title),
 		dates: block.dates?.range ?? emptyDates(),
-		bullets: block.bullets.map((b) => clip(b, LIMITS.bullet)).slice(0, LIMITS.bulletsPerItem)
+		bullets: takeBullets(block.bullets, rest)
 	};
 }
 
-function project(block: Block): CvDraft['projects'][number] {
+function project(block: Block, rest: string[]): CvDraft['projects'][number] {
 	const pieces = parts(block.head.join(' | '));
 	return {
 		name: clip(pieces[0] ?? block.bullets[0] ?? '', LIMITS.title),
 		role: clip(pieces.slice(1).join(', '), LIMITS.title),
 		dates: block.dates?.range,
-		bullets: (pieces.length ? block.bullets : block.bullets.slice(1))
-			.map((b) => clip(b, LIMITS.bullet))
-			.slice(0, LIMITS.bulletsPerItem)
+		bullets: takeBullets(pieces.length ? block.bullets : block.bullets.slice(1), rest)
 	};
 }
 
@@ -175,7 +184,8 @@ function listItems(lines: readonly string[]): string[] {
 		.map((s) => clip(s, 40))
 		.filter((s) => {
 			const key = s.toLowerCase();
-			if (s.length < 2 || seen.has(key)) return false;
+			// One letter is a stray character, except the languages C and R.
+			if ((s.length < 2 && !/^[CR]$/.test(s)) || seen.has(key)) return false;
 			seen.add(key);
 			return true;
 		});
@@ -282,15 +292,28 @@ export function parseCvText(text: string): LocalParse {
 
 	const get = (key: ScanSection) => sections.get(key) ?? [];
 	const notes: ConvertNote[] = [];
+	/** Items of one section; those above the limit are handed back as lines, not dropped. */
+	const items = <T>(key: ScanSection, make: (block: Block, rest: string[]) => T): T[] => {
+		const all = blocks(get(key));
+		for (const block of all.slice(LIMITS.itemsPerSection))
+			unplaced.push(...block.lines, ...block.bullets);
+		return all.slice(0, LIMITS.itemsPerSection).map((block) => make(block, unplaced));
+	};
+	const summary = get('summary').join(' ') || headerSummary;
+	if (get('summary').length && headerSummary) unplaced.push(headerSummary);
+	if (summary.length > LIMITS.summary) unplaced.push(summary);
+	const skills = listItems(get('skills'));
+	if (skills.length > LIMITS.skillsPerGroup)
+		unplaced.push(skills.slice(LIMITS.skillsPerGroup).join(', '));
 	const draft: CvDraft = {
 		targetRole: '',
 		headline: clip(headline, LIMITS.headline),
-		summary: clip(get('summary').join(' ') || headerSummary, LIMITS.summary),
-		education: blocks(get('education')).map(education).slice(0, LIMITS.itemsPerSection),
-		experience: blocks(get('experience')).map(experience).slice(0, LIMITS.itemsPerSection),
-		organizations: blocks(get('organizations')).map(organization).slice(0, LIMITS.itemsPerSection),
-		projects: blocks(get('projects')).map(project).slice(0, LIMITS.itemsPerSection),
-		skills: { hard: listItems(get('skills')).slice(0, LIMITS.skillsPerGroup), tools: [], soft: [] },
+		summary: clip(summary, LIMITS.summary),
+		education: items('education', education),
+		experience: items('experience', experience),
+		organizations: items('organizations', organization),
+		projects: items('projects', project),
+		skills: { hard: skills.slice(0, LIMITS.skillsPerGroup), tools: [], soft: [] },
 		languages: get('languages')
 			.flatMap((line) => line.split(/\s*[,;•|]\s*(?![^()]*\))/))
 			.map(language)

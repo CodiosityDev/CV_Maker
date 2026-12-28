@@ -38,10 +38,18 @@ export function broadcast(event: SyncEvent): void {
 	}
 }
 
-/** Subscribe to changes made in OTHER tabs. Returns an unsubscribe function. */
+const here = new Set<(event: SyncEvent) => void>();
+
+/** For changes this tab did not make itself (a newer version from Google Drive). */
+export function notifyThisTab(event: SyncEvent): void {
+	for (const listener of here) listener(event);
+}
+
+/** Subscribe to changes made in OTHER tabs or on another device. Returns an unsubscribe function. */
 export function onExternalChange(listener: (event: SyncEvent) => void): () => void {
+	here.add(listener);
 	const ch = getChannel();
-	if (!ch) return () => {};
+	if (!ch) return () => void here.delete(listener);
 	const handler = (message: MessageEvent<unknown>) => {
 		const data = message.data as Partial<SyncMessage> | null;
 		if (!data || typeof data !== 'object' || data.from === TAB_ID) return;
@@ -60,5 +68,8 @@ export function onExternalChange(listener: (event: SyncEvent) => void): () => vo
 		}
 	};
 	ch.addEventListener('message', handler);
-	return () => ch.removeEventListener('message', handler);
+	return () => {
+		here.delete(listener);
+		ch.removeEventListener('message', handler);
+	};
 }
