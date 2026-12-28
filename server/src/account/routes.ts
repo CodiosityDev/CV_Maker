@@ -97,6 +97,8 @@ const LIMITS = {
 const BURST_PER_MINUTE = { read: 120, write: 40 } as const;
 /** Snapshot of a blocked link after its owner deleted it (see `removeShare`). */
 const EMPTY_SNAPSHOT = '{}';
+/** Earlier backup files read until one is usable (after connecting Drive again). */
+const EARLIER_BACKUPS_TRIED = 3;
 const WEAK_PASSWORDS = new Set([
 	'12345678',
 	'123456789',
@@ -855,7 +857,7 @@ export function createAccountRoutes(deps: AccountDeps) {
 		if (!(await take('drive', user.id, LIMITS.backupsPerUser))) throw new HttpError(429, 'busy');
 		const clean = await readBackupBody(req);
 		const { link, token } = await driveAccess(user.id);
-		const result = await drive!.upload(token, link.fileId, clean.json);
+		const result = await drive!.upload(token, link.fileId, clean.json, user.id);
 		if (!result.ok) {
 			if (result.reason === 'unauthorized') {
 				accessTokens.delete(user.id);
@@ -873,7 +875,7 @@ export function createAccountRoutes(deps: AccountDeps) {
 	async function driveRestore(req: IncomingMessage, res: ServerResponse) {
 		const user = await requireVerified(req);
 		const { link, token } = await driveAccess(user.id);
-		if (!link.fileId) throw new HttpError(404, 'notFound');
+		if (!link.fileId) return sendJsonText(res, await earlierBackup(user.id, token));
 		const result = await drive!.download(token, link.fileId, BACKUP_LIMITS.maxFileBytes);
 		if (!result.ok) {
 			if (result.reason === 'missing') throw new HttpError(404, 'notFound');
@@ -885,6 +887,28 @@ export function createAccountRoutes(deps: AccountDeps) {
 		const clean = await cleanBackupFile(result.value);
 		if (!clean) throw new HttpError(422, 'invalid');
 		sendJsonText(res, clean.json);
+	}
+
+	/**
+	 * Drive was connected again and nothing was saved since: the backup from the earlier connection.
+	 * It is only READ. The next backup makes a new file, so the earlier one is never overwritten.
+	 */
+	async function earlierBackup(userId: string, token: string): Promise<string> {
+		const found = await drive!.findBackups(token, userId);
+		// Not "notFound": the browser would go on as if there were no earlier backup.
+		if (!found.ok)
+			throw found.reason === 'unauthorized'
+				? new HttpError(409, 'reconnect')
+				: new HttpError(503, 'unavailable');
+		if (!found.value.length) throw new HttpError(404, 'notFound');
+		for (const fileId of found.value.slice(0, EARLIER_BACKUPS_TRIED)) {
+			const result = await drive!.download(token, fileId, BACKUP_LIMITS.maxFileBytes);
+			if (!result.ok && result.reason === 'unauthorized') throw new HttpError(409, 'reconnect');
+			if (!result.ok && result.reason === 'failed') throw new HttpError(503, 'unavailable');
+			const clean = result.ok ? await cleanBackupFile(result.value) : null;
+			if (clean) return clean.json;
+		}
+		throw new HttpError(422, 'invalid');
 	}
 
 	async function driveDisconnect(req: IncomingMessage) {

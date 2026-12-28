@@ -18,6 +18,7 @@ vi.stubGlobal('localStorage', {
 let drive: { cvs: CVDocument[] } | null = null;
 let account = 'akun-a';
 let saveStatus = 200;
+let fileUrl: string | null = null;
 vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
 	const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 	if (init.method === 'POST') {
@@ -26,7 +27,7 @@ vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
 		return json({ lastBackupAt: '2026-12-28T00:00:00.000Z' });
 	}
 	if (url.endsWith('/drive/backup')) return drive ? json(drive) : json({ error: 'notFound' }, 404);
-	return json({ available: true, connected: true, account, needsVerification: false });
+	return json({ available: true, connected: true, account, needsVerification: false, fileUrl });
 });
 
 const { cvRepo, storage: control } = await import('../../src/lib/core/storage/index');
@@ -52,6 +53,7 @@ beforeEach(async () => {
 	drive = null;
 	account = 'akun-a';
 	saveStatus = 200;
+	fileUrl = null;
 });
 
 describe('two devices, one Drive', () => {
@@ -105,4 +107,26 @@ it('a failed automatic backup is remembered until one works', async () => {
 	saveStatus = 200;
 	await cloud.backupToDrive();
 	expect(cloud.lastBackupError()).toBeNull();
+});
+
+describe('Drive connected again', () => {
+	it('takes in the earlier backup and saves everything anew, also in a browser synced before', async () => {
+		await cvRepo.save(structuredClone(sampleCvAts));
+		await cloud.backupToDrive();
+		expect(cloud.driveSynced()).toBe(true);
+		drive = file(structuredClone(sampleCvCreative)); // only in the earlier backup file
+		expect((await cloud.driveStartup()).restored).toBe(1);
+		expect((await cvRepo.list()).map((cv) => cv.id).sort()).toEqual(
+			[sampleCvAts.id, sampleCvCreative.id].sort()
+		);
+		await vi.waitFor(() => expect(onDrive()).toEqual([sampleCvAts.id, sampleCvCreative.id].sort()));
+	});
+
+	it('does not read Drive again once this connection has its own file', async () => {
+		await cvRepo.save(structuredClone(sampleCvAts));
+		await cloud.backupToDrive();
+		fileUrl = 'https://drive.google.com/file/d/x/view';
+		drive = file(structuredClone(sampleCvCreative));
+		expect((await cloud.driveStartup()).restored).toBe(0);
+	});
 });

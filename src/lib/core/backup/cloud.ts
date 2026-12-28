@@ -173,7 +173,11 @@ export async function driveStartup(): Promise<DriveStartup> {
 		return { restored: 0, promptConnect: true };
 	}
 	let restored = 0;
-	if (!driveSynced()) {
+	// Connected (again) and nothing saved since: take in the earlier backup, then make a new one
+	// even when no CV changed.
+	const fresh = !status.data.fileUrl;
+	if (fresh) write(LAST_BACKUP_STORAGE_KEY, null);
+	if (fresh || !driveSynced()) {
 		const merged = await mergeFromDrive();
 		if (merged.ok) restored = merged.data.imported + merged.data.updated;
 	}

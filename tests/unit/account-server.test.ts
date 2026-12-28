@@ -4,7 +4,11 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createAccountRoutes } from '../../server/src/account/routes';
 import { hashPassword, verifyPassword } from '../../server/src/account/crypto';
 import type { GoogleClient } from '../../server/src/account/google';
-import type { DriveClient } from '../../server/src/account/drive';
+import {
+	createDriveClient,
+	DRIVE_FILE_NAME,
+	type DriveClient
+} from '../../server/src/account/drive';
 import type { Mailer } from '../../server/src/account/mail';
 import { memoryAccountStore, type AccountStore } from '../../server/src/account/store';
 import { HttpError, send } from '../../server/src/http';
@@ -627,6 +631,7 @@ describe('Google Drive backups', () => {
 				const json = state.files.get(fileId);
 				return json ? { ok: true, value: json } : { ok: false, reason: 'missing' };
 			},
+			findBackups: async () => ({ ok: true, value: [...state.files.keys()] }),
 			email: async () => 'nadia.drive@example.com',
 			revoke: async (token) => void state.revoked.push(token)
 		};
@@ -679,6 +684,92 @@ describe('Google Drive backups', () => {
 		await owner.request('POST', '/api/drive/disconnect', {});
 		expect(state.revoked).toEqual(['refresh-token']);
 		expect((await owner.request('GET', '/api/drive')).json.connected).toBe(false);
+	});
+
+	it('connected again: the earlier backup is found, and never overwritten or deleted', async () => {
+		const { drive, state } = fakeDrive();
+		drive.upload = async (_token, fileId, json) => {
+			const id = fileId ?? `file-${state.files.size + 1}`;
+			state.files.set(id, json);
+			return { ok: true, value: id };
+		};
+		const h = await start({ google, drive });
+		const owner = await verifiedUser(h);
+		await connect(owner);
+		await owner.request('POST', '/api/drive/backup', backupFile(4));
+		const earlier = state.files.get('file-1')!;
+
+		// The connection is gone on the server (as after the December 2026 cleanup).
+		const user = await h.accounts.userByEmail('nadia@example.com');
+		await h.accounts.deleteDriveLink(user!.id);
+		expect((await owner.request('GET', '/api/drive/backup')).status).toBe(409);
+		await connect(owner);
+		const restored = await owner.request('GET', '/api/drive/backup');
+		expect(restored.status).toBe(200);
+		expect((restored.json.cvs as unknown[]).length).toBe(4);
+
+		await owner.request('POST', '/api/drive/backup', backupFile(1));
+		expect([...state.files.keys()]).toEqual(['file-1', 'file-2']);
+		expect(state.files.get('file-1')).toBe(earlier);
+		// From now on this connection reads its own file.
+		expect(((await owner.request('GET', '/api/drive/backup')).json.cvs as unknown[]).length).toBe(
+			1
+		);
+	});
+
+	it('connected again: a failed search is not "no backup"; a broken file is skipped', async () => {
+		const { drive, state } = fakeDrive();
+		const h = await start({ google, drive });
+		const owner = await verifiedUser(h);
+		await connect(owner);
+		expect((await owner.request('GET', '/api/drive/backup')).status).toBe(404);
+
+		drive.findBackups = async () => ({ ok: false, reason: 'failed' });
+		expect((await owner.request('GET', '/api/drive/backup')).status).toBe(503);
+
+		state.files.set('rusak', '{"bukan":"cadangan"}');
+		state.files.set('baik', JSON.stringify(backupFile(2)));
+		drive.findBackups = async () => ({ ok: true, value: ['rusak', 'hilang', 'baik'] });
+		const restored = await owner.request('GET', '/api/drive/backup');
+		expect((restored.json.cvs as unknown[]).length).toBe(2);
+
+		drive.findBackups = async () => ({ ok: true, value: ['rusak'] });
+		expect((await owner.request('GET', '/api/drive/backup')).status).toBe(422);
+	});
+
+	it('searches only its own backup files and leaves out those of another account', async () => {
+		const requests: { url: URL; method: string; body: string }[] = [];
+		const client = createDriveClient({
+			clientId: 'c',
+			clientSecret: 's',
+			redirectUri: 'r',
+			fetch: async (url, init) => {
+				requests.push({
+					url: new URL(String(url)),
+					method: init?.method ?? 'GET',
+					body: String(init?.body ?? '')
+				});
+				return Response.json({
+					id: 'baru',
+					files: [
+						{ id: 'orang-lain', appProperties: { account: 'akun-b' } },
+						{ id: 'lama' },
+						{ id: 'milikku', appProperties: { account: 'akun-a' } }
+					]
+				});
+			}
+		});
+		expect(await client.findBackups('t', 'akun-a')).toEqual({
+			ok: true,
+			value: ['milikku', 'lama']
+		});
+		expect(requests[0]!.method).toBe('GET');
+		expect(requests[0]!.url.searchParams.get('q')).toBe(
+			`name = '${DRIVE_FILE_NAME}' and trashed = false`
+		);
+		await client.upload('t', null, '{}', 'akun-a');
+		expect(requests[1]!.method).toBe('POST');
+		expect(requests[1]!.body).toContain('"appProperties":{"account":"akun-a"}');
 	});
 
 	it('asks to reconnect when the user revoked access in Google', async () => {

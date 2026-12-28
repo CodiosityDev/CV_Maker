@@ -24,8 +24,18 @@ export interface DriveClient {
 	connect(code: string, verifier: string): Promise<string | null>;
 	/** 'unauthorized' = the user revoked access (reconnect needed). */
 	accessToken(refreshToken: string): Promise<DriveResult<string>>;
-	/** Creates the backup file, or replaces its content when `fileId` still exists. */
-	upload(accessToken: string, fileId: string | null, json: string): Promise<DriveResult<string>>;
+	/** Creates the backup file (marked with `owner`), or replaces its content when `fileId` still exists. */
+	upload(
+		accessToken: string,
+		fileId: string | null,
+		json: string,
+		owner: string
+	): Promise<DriveResult<string>>;
+	/**
+	 * Backup files this app made in this Drive before, best first: those of `owner`, then unmarked
+	 * (older) ones, each newest first. Files marked for another account are left out.
+	 */
+	findBackups(accessToken: string, owner: string): Promise<DriveResult<string[]>>;
 	/** 'tooLarge' = more than `maxBytes` (the user can put anything in their own Drive file). */
 	download(accessToken: string, fileId: string, maxBytes: number): Promise<DriveResult<string>>;
 	/** Email address of the connected Google account, or null. */
@@ -121,7 +131,7 @@ export function createDriveClient(options: {
 			if (json?.error === 'invalid_grant') return { ok: false, reason: 'unauthorized' };
 			return { ok: false, reason: 'failed' };
 		},
-		async upload(accessToken, fileId, json) {
+		async upload(accessToken, fileId, json, owner) {
 			try {
 				if (fileId) {
 					const response = await doFetch(
@@ -141,7 +151,11 @@ export function createDriveClient(options: {
 					if (response.status !== 404) return failure(response.status);
 				}
 				const boundary = `cvmaker-${crypto.randomUUID()}`;
-				const metadata = JSON.stringify({ name: DRIVE_FILE_NAME, mimeType: 'application/json' });
+				const metadata = JSON.stringify({
+					name: DRIVE_FILE_NAME,
+					mimeType: 'application/json',
+					appProperties: { account: owner }
+				});
 				const body =
 					`--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${metadata}\r\n` +
 					`--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${json}\r\n--${boundary}--`;
@@ -157,6 +171,32 @@ export function createDriveClient(options: {
 				if (!response.ok) return failure(response.status);
 				const created = (await response.json().catch(() => null)) as { id?: unknown } | null;
 				return typeof created?.id === 'string' ? { ok: true, value: created.id } : failure(500);
+			} catch {
+				return failure(500);
+			}
+		},
+		async findBackups(accessToken, owner) {
+			try {
+				const query = new URLSearchParams({
+					q: `name = '${DRIVE_FILE_NAME}' and trashed = false`,
+					orderBy: 'modifiedTime desc',
+					pageSize: '100',
+					fields: 'files(id,appProperties)'
+				});
+				const response = await doFetch(`${FILES_URL}?${query}`, {
+					headers: { Authorization: `Bearer ${accessToken}` },
+					signal: timeout()
+				});
+				if (!response.ok) return failure(response.status);
+				const json = (await response.json().catch(() => null)) as { files?: unknown } | null;
+				if (!Array.isArray(json?.files)) return failure(500);
+				const files = json.files as { id?: unknown; appProperties?: { account?: unknown } }[];
+				const ids = (account: string | undefined) =>
+					files
+						.filter((file) => file.appProperties?.account === account)
+						.map((file) => file.id)
+						.filter((id): id is string => typeof id === 'string');
+				return { ok: true, value: [...ids(owner), ...ids(undefined)] };
 			} catch {
 				return failure(500);
 			}
