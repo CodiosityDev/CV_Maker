@@ -63,6 +63,7 @@ async function accountServer() {
 			const json = files.get(token);
 			return json ? { ok: true, value: json } : { ok: false, reason: 'missing' };
 		},
+		findBackups: async (token) => ({ ok: true, value: files.has(token) ? [`file-${token}`] : [] }),
 		email: async (token) => `${token}@gmail.com`,
 		revoke: async (token) => void revoked.push(token)
 	};
