@@ -28,7 +28,11 @@ export const ADMIN_COOKIE = '__Host-cvm_admin';
 const SESSION_MS = 8 * 60 * 60 * 1000;
 const ID_PATTERN = /^[\w-]{22}$/;
 /** Per day. */
-const LIMITS = { loginsPerIp: 10, failedLoginsTotal: 50 } as const;
+const LIMITS = {
+	loginsPerIp: 10,
+	/** High on purpose: at 50, five strangers could lock the owner out for a day. */
+	failedLoginsTotal: 500
+} as const;
 
 export interface AdminDeps {
 	config: {

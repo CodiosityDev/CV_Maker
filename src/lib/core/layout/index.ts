@@ -100,6 +100,38 @@ export function moveSection(draft: CVDocument, key: SectionKey, delta: -1 | 1): 
 	moveSectionTo(draft, key, from + delta);
 }
 
+/**
+ * The CV without the content of its hidden sections: what the reader of the finished CV sees. Used
+ * wherever a CV leaves the device or is scored. Shallow copy: `cv` is not changed (and may be a proxy).
+ */
+export function visibleCv(cv: CVDocument): CVDocument {
+	const hidden = new Set<SectionKey>(cv.layout.hidden);
+	if (!hidden.size) return cv;
+	const list = <T>(key: BuiltinSectionKey, items: T[]): T[] => (hidden.has(key) ? [] : items);
+	const kept = (key: SectionKey) => !(isCustomKey(key) && hidden.has(key));
+	return {
+		...cv,
+		summary: hidden.has('summary') ? '' : cv.summary,
+		skills: hidden.has('skills') ? { hard: [], soft: [], tools: [] } : cv.skills,
+		education: list('education', cv.education),
+		experience: list('experience', cv.experience),
+		organizations: list('organizations', cv.organizations),
+		projects: list('projects', cv.projects),
+		languages: list('languages', cv.languages),
+		certifications: list('certifications', cv.certifications),
+		awards: list('awards', cv.awards),
+		custom: cv.custom.filter((section) => !hidden.has(section.key)),
+		layout: {
+			...cv.layout,
+			order: cv.layout.order.filter(kept),
+			hidden: cv.layout.hidden.filter(kept),
+			customTitles: Object.fromEntries(
+				Object.entries(cv.layout.customTitles).filter(([key]) => !hidden.has(key as SectionKey))
+			)
+		}
+	};
+}
+
 /** Shows or hides a section on the CV (its content is kept). */
 export function setSectionHidden(draft: CVDocument, key: SectionKey, hidden: boolean): void {
 	if (!draft.layout.order.includes(key)) return;

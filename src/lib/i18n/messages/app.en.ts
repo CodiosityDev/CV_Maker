@@ -792,7 +792,7 @@ export const appEn: AppMessages = {
 		simpleLayout: 'Word and text use a simple layout that job portals can read easily.',
 		pdf: 'PDF for applications',
 		pdfHint:
-			'Saved straight as a PDF file. You can upload this PDF again in My CVs to keep editing.',
+			'Saved straight as a PDF file. You can upload this PDF again in My CVs to keep editing, without cover letters and sections you hid.',
 		pdfAtsHint: 'This PDF contains real text that ATS systems can read.',
 		docx: 'Word (.docx)',
 		docxHint: 'For job portals that request a Word file.',
@@ -819,7 +819,7 @@ export const appEn: AppMessages = {
 		saved: 'PDF saved.',
 		pdfError: 'The PDF could not be created. Please try again.',
 		editableNote:
-			'The PDF is saved straight to the folder you choose (no print menu). Its text stays readable for ATS, and you can upload this file again in My CVs to keep editing.',
+			'The PDF is saved straight to the folder you choose (no print menu). Its text stays readable for ATS, and you can upload this file again in My CVs to keep editing. Cover letters and sections you hid are not inside the file.',
 		printFallback:
 			'This CV uses letters outside the Latin alphabet, so the PDF is made with the browser’s print menu to show every letter. A PDF from the print menu cannot be uploaded again for editing.',
 		lock: 'Lock the PDF so other apps cannot edit it',
@@ -915,7 +915,9 @@ export const appEn: AppMessages = {
 		wipeWord: 'DELETE',
 		wipeInput: 'Type {word} to continue.',
 		wipeInputLabel: 'Confirmation word',
-		wipeDone: 'All CV data on this device was deleted.'
+		wipeDone: 'All CV data on this device was deleted.',
+		wipeStillSignedIn:
+			'The data on this device was deleted, but you are still signed in because the server could not be reached. Open the Account page and choose Sign out.'
 	},
 	account: {
 		nameLabel: 'Name',
@@ -979,6 +981,7 @@ export const appEn: AppMessages = {
 		needSignIn: 'Sign in to open this page.',
 		errors: {
 			invalid: 'Check the highlighted fields.',
+			tooLarge: 'This is too large to send. Try a smaller CV photo or remove it.',
 			credentials: 'Wrong email or password.',
 			exists: 'This email already has an account. Sign in or reset your password.',
 			weak: 'This password is too easy to guess. Choose another one.',
@@ -1079,6 +1082,14 @@ export const appEn: AppMessages = {
 		driveDisconnect: 'Disconnect Drive',
 		driveDisconnected: 'Google Drive disconnected.',
 		driveUnavailable: 'Google Drive is not available yet.',
+		driveNeedsVerification:
+			'Confirm your email before connecting Google Drive. This stops someone else from using your email to receive your CV backups.',
+		driveAccount: 'Connected to the Google Drive of {email}.',
+		otherAccount:
+			'The CVs on this device were last used by another account, so they are not backed up to your Drive automatically. If they are all yours, press Save to Drive.',
+		autoFailed: 'The last automatic backup failed. Press Save to Drive to try again.',
+		autoTooLarge:
+			'The last automatic backup failed because it is larger than 5 MB. Delete CVs or photos you no longer need, then press Save to Drive.',
 		drivePromptTitle: 'Connect your Google Drive',
 		drivePromptBody:
 			'With Google Drive connected, your CVs are backed up automatically and show up again when you sign in on another device. CV Maker can only see files it created itself.',

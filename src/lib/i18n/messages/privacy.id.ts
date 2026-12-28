@@ -8,10 +8,10 @@ export const privacyId = {
 			'CV Maker hanya meminta izin untuk file yang ia buat sendiri dan tidak bisa membaca file lain di Drive-mu. Token aksesnya disimpan terenkripsi, file cadangan hanya melewati server saat dikirim, dan kamu bisa memutuskan sambungan kapan saja.',
 		accountTitle: 'Akun (opsional)',
 		accountCopy:
-			'Akun hanya dibutuhkan untuk membagikan CV lewat link. Server menyimpan email, nama (jika diisi), hash kata sandi (bukan kata sandinya) atau ID akun Google, dan sesi login dalam bentuk hash. Login dengan Google hanya meminta nama dan email. Email hanya dipakai untuk konfirmasi dan atur ulang kata sandi. Sesi login memakai satu cookie penting (HttpOnly) yang hanya dikirim ke situs ini.',
+			'Akun hanya dibutuhkan untuk membagikan CV lewat link. Server menyimpan email, nama (jika diisi), hash kata sandi (bukan kata sandinya) atau ID akun Google, dan sesi login dalam bentuk hash. Login dengan Google hanya meminta nama dan email. Email hanya dipakai untuk konfirmasi dan atur ulang kata sandi. Google Drive baru bisa dihubungkan setelah email dikonfirmasi. Sesi login memakai satu cookie penting (HttpOnly) yang hanya dikirim ke situs ini.',
 		shareTitle: 'CV yang dibagikan',
 		shareCopy:
-			'Saat kamu menekan Simpan & bagikan, salinan CV itu disimpan di server CV Maker sesuai pilihanmu: nomor HP, email, kota, dan foto hanya ikut jika kamu menyalakannya, dan surat lamaran tidak pernah ikut. Kamu memilih siapa yang bisa melihat (pribadi, siapa saja yang punya link, atau publik) dan bisa memberi sandi atau tanggal kedaluwarsa. Link yang tidak publik ditandai agar tidak diindeks mesin pencari. Server menghitung jumlah dilihat tanpa menyimpan alamat IP pengunjung. Laporan dari pengunjung disimpan tanpa identitas pelapor.',
+			'Saat kamu menekan Simpan & bagikan, salinan CV itu disimpan di server CV Maker sesuai pilihanmu: nomor HP, email, kota, dan foto hanya ikut jika kamu menyalakannya, dan surat lamaran serta bagian yang kamu sembunyikan tidak pernah ikut. Kamu memilih siapa yang bisa melihat (pribadi, siapa saja yang punya link, atau publik) dan bisa memberi sandi atau tanggal kedaluwarsa. Link yang tidak publik ditandai agar tidak diindeks mesin pencari. Penghitung jumlah dilihat tidak menyimpan alamat IP pengunjung, tetapi log teknis server bisa mencatatnya sementara untuk keamanan. Laporan dari pengunjung disimpan tanpa identitas pelapor.',
 		accountDeleteCopy:
 			'Kamu bisa menghentikan berbagi atau menghapus salinan CV dari server kapan saja, serta menghapus akun beserta semua link-nya secara permanen di halaman Akun. CV di perangkatmu tidak ikut terhapus.',
 		convertCopy:
@@ -23,13 +23,14 @@ export const privacyId = {
 		description:
 			'Cara CV Maker menyimpan data di perangkatmu dan menghapusnya melalui pengaturan browser.',
 		heading: 'Privasi data CV',
-		intro: 'Data CV dan foto disimpan di browser pada perangkat yang kamu gunakan.',
+		intro:
+			'Data CV dan foto disimpan di browser pada perangkat yang kamu gunakan, kecuali jika kamu membagikan CV atau menghubungkan Google Drive.',
 		storageTitle: 'Tersimpan di browser, akun opsional',
 		storageCopy:
-			'Data CV dan preferensi bahasa tersimpan di browser. Semua fitur bisa dipakai tanpa akun, dan CV tidak disinkronkan antarperangkat.',
+			'Data CV dan preferensi bahasa tersimpan di browser. Semua fitur selain berbagi link dan cadangan Drive bisa dipakai tanpa akun. CV hanya muncul di perangkat lain jika kamu menghubungkan Google Drive milikmu.',
 		trackingTitle: 'Tanpa pelacak pihak ketiga',
 		trackingCopy:
-			'Kami tidak memasang pelacak pihak ketiga di halaman CV Maker. Font dimuat dari situs ini. Isi CV hanya dikirim jika kamu menyetujui Bantuan AI atau memilih membagikan CV.',
+			'Kami tidak memasang pelacak pihak ketiga di halaman CV Maker. Font dimuat dari situs ini. Isi CV hanya dikirim jika kamu menyetujui Bantuan AI, membagikan CV, atau menghubungkan Google Drive untuk cadangan.',
 		aiTitle: 'Bantuan AI',
 		aiCopy:
 			'Bantuan AI bersifat opsional, hanya dipanggil setelah tombol diklik dan kamu memberi persetujuan. Posisi tujuan, pendidikan dan nilai, pengalaman, organisasi, proyek, skill, sertifikasi, ringkasan, serta bahasa CV dikirim melalui server CV Maker ke penyedia AI pihak ketiga. Nama, email, telepon, kota, link, dan foto tidak dikirim. Isi CV tidak disimpan di server. Penghitung jatah anonim disimpan selama 7 hari.',

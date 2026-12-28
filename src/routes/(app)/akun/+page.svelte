@@ -19,6 +19,8 @@
 		autoBackupEnabled,
 		backupToDrive,
 		driveStartup,
+		lastBackupError,
+		otherAccountsCvs,
 		restoreFrom,
 		setAutoBackupEnabled
 	} from '#lib/core/backup/cloud.ts';
@@ -35,7 +37,12 @@
 		connected: boolean;
 		lastBackupAt: string | null;
 		fileUrl: string | null;
+		needsVerification: boolean;
+		email: string | null;
 	}>();
+	/** The CVs on this device belong to the account that signed in here before. */
+	let otherOwner = $state(false);
+	let backupError = $state<string | null>(null);
 	let name = $state('');
 	/** Shared CV whose "Hapus dari server" is being confirmed. */
 	let removingShare = $state<string>();
@@ -84,8 +91,11 @@
 		})
 	);
 	async function loadBackups() {
-		const status = await driveClient.status();
-		if (status.ok) drive = status.data;
+		const status = await driveClient.status({ email: true });
+		if (!status.ok) return;
+		drive = status.data;
+		otherOwner = drive.connected && (await otherAccountsCvs(status.data.account));
+		backupError = lastBackupError();
 	}
 
 	/** Runs one backup action at a time and shows its outcome. */
@@ -302,6 +312,8 @@
 				<p class="muted">{t('backup.driveIntro')}</p>
 				{#if !drive?.available}
 					<p class="muted">{t('backup.driveUnavailable')}</p>
+				{:else if drive.needsVerification}
+					<p class="notice">{t('backup.driveNeedsVerification')}</p>
 				{:else if !drive.connected}
 					<div>
 						<!-- Full page navigation to the API (Google consent), not a SvelteKit route. -->
@@ -336,6 +348,11 @@
 						>
 					</div>
 				{:else}
+					{#if drive.email}<p>{t('backup.driveAccount', { email: drive.email })}</p>{/if}
+					{#if otherOwner}<p class="notice" role="alert">{t('backup.otherAccount')}</p>
+					{:else if backupError}<p class="notice" role="alert">
+							{t(backupError === 'tooLarge' ? 'backup.autoTooLarge' : 'backup.autoFailed')}
+						</p>{/if}
 					<Toggle label={t('backup.auto')} hint={t('backup.autoHint')} bind:checked={autoOn} />
 					{#if drive.fileUrl}
 						<!-- External link to the user's own file in Google Drive. -->
@@ -379,11 +396,15 @@
 							loading={working === 'drive-save'}
 							disabled={Boolean(working)}
 							onclick={() =>
-								act('drive-save', backupToDrive, (data) => {
-									drive = drive && { ...drive, lastBackupAt: data.lastBackupAt };
-									void loadBackups();
-									toast.success(t('backup.driveSaved'));
-								})}>{t('backup.driveSave')}</Button
+								act(
+									'drive-save',
+									() => backupToDrive({ accountId: account.user?.id }),
+									(data) => {
+										drive = drive && { ...drive, lastBackupAt: data.lastBackupAt };
+										void loadBackups();
+										toast.success(t('backup.driveSaved'));
+									}
+								)}>{t('backup.driveSave')}</Button
 						>
 						<Button
 							variant="secondary"
