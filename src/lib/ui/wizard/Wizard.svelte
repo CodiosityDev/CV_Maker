@@ -684,13 +684,15 @@
 					)}
 				</p>
 				<div class="button-row">
-					{#if store.externalChange === 'removed'}<Button href="/buat"
-							>{t('wizard.startNew')}</Button
-						>
+					{#if store.externalChange === 'removed'}<Button href="/buat">
+							{t('wizard.startNew')}
+						</Button>
 					{:else}<Button variant="secondary" onclick={reload}>{t('wizard.reload')}</Button><Button
 							variant="ghost"
-							onclick={() => store.keepLocalVersion()}>{t('wizard.keepLocal')}</Button
-						>{/if}
+							onclick={() => store.keepLocalVersion()}
+						>
+							{t('wizard.keepLocal')}
+						</Button>{/if}
 				</div>
 			</div>
 		{/if}
@@ -708,8 +710,9 @@
 			>
 				{#if store.externalChange === 'removed' && incognito.active && incognito.expiredAt}
 					{t('incognito.expiredStatus')}
-				{:else if store.saveState === 'error'}<span class="error">{t('wizard.saveError')}</span
-					><Button variant="ghost" onclick={() => store.flush()}>{t('wizard.retry')}</Button>
+				{:else if store.saveState === 'error'}<span class="error">
+						{t('wizard.saveError')}
+					</span><Button variant="ghost" onclick={() => store.flush()}>{t('wizard.retry')}</Button>
 				{:else if store.saveState === 'saving' || pendingSave}{t('wizard.saving')}
 				{:else}{t(
 						incognito.active ? 'incognito.saved' : memory ? 'wizard.savedMemory' : 'wizard.saved'
@@ -723,8 +726,10 @@
 					title={t('wizard.undo')}
 					aria-label={t('wizard.undo')}
 					disabled={!store.canUndo || store.externalChange === 'removed'}
-					onclick={() => store.undo()}><span aria-hidden="true">↶</span></Button
+					onclick={() => store.undo()}
 				>
+					<span aria-hidden="true">↶</span>
+				</Button>
 				<Button
 					variant="secondary"
 					size="sm"
@@ -732,16 +737,19 @@
 					title={t('wizard.redo')}
 					aria-label={t('wizard.redo')}
 					disabled={!store.canRedo || store.externalChange === 'removed'}
-					onclick={() => store.redo()}><span aria-hidden="true">↷</span></Button
+					onclick={() => store.redo()}
 				>
+					<span aria-hidden="true">↷</span>
+				</Button>
 			</div>
 		</div>
 		<div class="workspace" class:full={step === 'review' || step === 'done'}>
 			<form novalidate autocomplete={incognito.active ? 'off' : undefined} onsubmit={next}>
 				<Card>
 					<header class="step-heading">
-						{#if isStepOptional(index)}<span class="optional-chip">{t('wizard.optional')}</span
-							>{/if}
+						{#if isStepOptional(index)}<span class="optional-chip">
+								{t('wizard.optional')}
+							</span>{/if}
 						<h1 bind:this={heading} tabindex="-1">{t(`wizard.steps.${step}.title`)}</h1>
 						<p>{t(`wizard.steps.${step}.description`)}</p>
 					</header>
@@ -786,9 +794,9 @@
 									<p>{t('wizard.reviewInstruction')}</p>
 									<ul>
 										{#each reviewIssues as issue (`${issue.field}-${issue.messageKey}`)}<li>
-												<button type="button" onclick={() => jumpToIssue(issue)}
-													>{issueText(issue)}</button
-												>
+												<button type="button" onclick={() => jumpToIssue(issue)}>
+													{issueText(issue)}
+												</button>
 											</li>{/each}
 									</ul>
 								</div>
@@ -823,8 +831,10 @@
 													onclick={() => {
 														customFix = undefined;
 														void focusAtsPanel();
-													}}>{t('common.close')}</Button
+													}}
 												>
+													{t('common.close')}
+												</Button>
 											</div>
 											<CustomSectionFields {store} sectionKey={customFix} />
 										</section>
@@ -851,14 +861,16 @@
 								/>
 							{/if}
 							<div class="done-actions">
-								<Button href="/cv" variant="secondary" onclick={openDashboard}
-									>{t('wizard.goDashboard')}</Button
-								>
+								<Button href="/cv" variant="secondary" onclick={openDashboard}>
+									{t('wizard.goDashboard')}
+								</Button>
 								<Button
 									href={resolve('/(app)/cv/[id]/edit', { id: store.cv.id })}
 									variant="ghost"
-									onclick={openEditor}>{t('wizard.editAgain')}</Button
+									onclick={openEditor}
 								>
+									{t('wizard.editAgain')}
+								</Button>
 							</div>
 							{#if !sessionExpired}
 								<p class="hint">{t('wizard.previewNotice')}</p>
@@ -877,27 +889,31 @@
 								aria-label={t('preview.open')}
 								title={t('preview.open')}
 								onclick={() => (previewOpen = true)}
-								><svg
+							>
+								<svg
 									viewBox="0 0 24 24"
 									fill="none"
 									stroke="currentColor"
 									stroke-width="1.75"
 									aria-hidden="true"
-									><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" /><circle
+								>
+									<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" /><circle
 										cx="12"
 										cy="12"
 										r="3"
-									/></svg
-								></Button
-							>{/if}
+									/>
+								</svg>
+							</Button>{/if}
 						{#if isStepOptional(index)}<Button
 								variant="ghost"
 								disabled={store.externalChange === 'removed'}
-								onclick={() => move(nextStepIndex(index))}>{t('wizard.skip')}</Button
-							>{/if}
-						<Button type="submit" disabled={store.externalChange === 'removed'}
-							>{t(step === 'review' ? 'wizard.finish' : 'wizard.next')}</Button
-						>
+								onclick={() => move(nextStepIndex(index))}
+							>
+								{t('wizard.skip')}
+							</Button>{/if}
+						<Button type="submit" disabled={store.externalChange === 'removed'}>
+							{t(step === 'review' ? 'wizard.finish' : 'wizard.next')}
+						</Button>
 					</div>
 				{/if}
 			</form>

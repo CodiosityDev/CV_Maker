@@ -162,8 +162,10 @@
 						fill="none"
 						stroke="currentColor"
 						stroke-width="1.7"
-						aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 10v7M12 7v1" /></svg
+						aria-hidden="true"
 					>
+						<circle cx="12" cy="12" r="9" /><path d="M12 10v7M12 7v1" />
+					</svg>
 				</summary>
 				<p>{t('letterEditor.foreignHint')}</p>
 			</details>
@@ -196,10 +198,11 @@
 						data-testid={`letter-format-${mark}`}
 						onpointerdown={(event) => event.preventDefault()}
 						onclick={() => format(mark)}
-						>{#if mark === 'bold'}<strong>B</strong>{:else if mark === 'italic'}<em>I</em>{:else}<u
-								>U</u
-							>{/if}</button
 					>
+						{#if mark === 'bold'}<strong>B</strong>{:else if mark === 'italic'}<em>I</em>{:else}<u>
+								U
+							</u>{/if}
+					</button>
 				{/each}
 				<span>{t(`letter.blocks.${selection.key}`)}</span>
 			</div>
@@ -250,35 +253,36 @@
 		</p>{/if}
 	{#if activePoint}
 		<div class="paragraph-note" role="status">
-			<strong
-				>{t('letterEditor.wordyParagraph', {
+			<strong>
+				{t('letterEditor.wordyParagraph', {
 					paragraph: t(`letter.blocks.${activePoint.key as LetterTextKey}`)
-				})}</strong
-			>
+				})}
+			</strong>
 			<p>{reason(activePoint)}</p>
-			<button type="button" onclick={() => inline.focus(activePoint.key as LetterTextKey)}
-				>{t('letterEditor.fix')}</button
-			>
+			<button type="button" onclick={() => inline.focus(activePoint.key as LetterTextKey)}>
+				{t('letterEditor.fix')}
+			</button>
 		</div>
 	{/if}
 	{#if changed.length}
 		<div class="changed-list">
 			{#each changed as block (block.key)}
 				<div class="changed-row">
-					<span
-						>{t(`letter.blocks.${block.key as LetterTextKey}`)} · {t(
+					<span>
+						{t(`letter.blocks.${block.key as LetterTextKey}`)} · {t(
 							aiKeys.includes(block.key as LetterTextKey)
 								? 'letterEditor.aiWritten'
 								: 'letterEditor.changed'
-						)}</span
-					>
+						)}
+					</span>
 					<button
 						type="button"
 						data-testid={`letter-block-reset-${block.key}`}
 						disabled={store.externalChange !== 'none'}
 						onclick={() => reset(block.key as LetterTextKey)}
-						>{t('letterEditor.resetParagraph')}</button
 					>
+						{t('letterEditor.resetParagraph')}
+					</button>
 				</div>
 			{/each}
 		</div>

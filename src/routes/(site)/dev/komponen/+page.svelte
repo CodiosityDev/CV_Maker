@@ -179,12 +179,12 @@
 		<h2 id="showcase-toasts">{t('ui.toasts')}</h2>
 		<div class="button-group">
 			<Button onclick={() => toast.success(t('ui.successMessage'))}>{t('ui.successToast')}</Button>
-			<Button variant="danger" onclick={() => toast.error(t('ui.errorMessage'))}
-				>{t('ui.errorToast')}</Button
-			>
-			<Button variant="secondary" onclick={() => toast.info(t('ui.infoMessage'))}
-				>{t('ui.infoToast')}</Button
-			>
+			<Button variant="danger" onclick={() => toast.error(t('ui.errorMessage'))}>
+				{t('ui.errorToast')}
+			</Button>
+			<Button variant="secondary" onclick={() => toast.info(t('ui.infoMessage'))}>
+				{t('ui.infoToast')}
+			</Button>
 		</div>
 	</section>
 

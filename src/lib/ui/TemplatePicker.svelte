@@ -43,8 +43,9 @@
 				class:active={store.cv.kind === kind}
 				aria-pressed={store.cv.kind === kind}
 				onclick={() => changeKind(kind as CVKind)}
-				>{t(kind === 'ats' ? 'templatePicker.ats' : 'templatePicker.creative')}</button
 			>
+				{t(kind === 'ats' ? 'templatePicker.ats' : 'templatePicker.creative')}
+			</button>
 		{/each}
 	</div>
 	{#if store.cv.kind === 'creative'}<p class="creative-note">
@@ -62,11 +63,9 @@
 				>
 					<span class="name">{t(`templates.${meta.id}.name` as MessageKey)}</span>
 					<span class="description">{t(`templates.${meta.id}.description` as MessageKey)}</span>
-					<span class="selection"
-						>{selected === meta.id
-							? t('templatePicker.selected')
-							: t('templatePicker.choose')}</span
-					>
+					<span class="selection">
+						{selected === meta.id ? t('templatePicker.selected') : t('templatePicker.choose')}
+					</span>
 				</button>
 			</div>
 		{/each}

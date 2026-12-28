@@ -100,17 +100,17 @@
 </script>
 
 <details class="design-panel" bind:open data-testid="visual-design-panel">
-	<summary
-		>{t('visualEditor.design')}<svg aria-hidden="true" viewBox="0 0 24 24" fill="none"
-			><path
+	<summary>
+		{t('visualEditor.design')}<svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+			<path
 				d="m6 9 6 6 6-6"
 				stroke="currentColor"
 				stroke-width="1.75"
 				stroke-linecap="round"
 				stroke-linejoin="round"
-			/></svg
-		></summary
-	>
+			/>
+		</svg>
+	</summary>
 	<div class="controls">
 		{#if sidebar}
 			<Select
@@ -125,12 +125,12 @@
 				}
 			/>
 			<div class="range-field">
-				<label for={`${uid}-width`}
-					>{t('visualEditor.sideWidth')}
-					<output for={`${uid}-width`}
-						>{t('visualEditor.widthValue', { value: design.sideWidth })}</output
-					></label
-				>
+				<label for={`${uid}-width`}>
+					{t('visualEditor.sideWidth')}
+					<output for={`${uid}-width`}>
+						{t('visualEditor.widthValue', { value: design.sideWidth })}
+					</output>
+				</label>
 				<input
 					id={`${uid}-width`}
 					type="range"
@@ -177,15 +177,15 @@
 				bind:value={() => design.photoSize, (value) => change({ photoSize: value as PhotoSize })}
 			/>
 		{/if}
-		<Button variant="secondary" disabled={!editable || !changed} onclick={reset}
-			>{t('visualEditor.reset')}</Button
-		>
+		<Button variant="secondary" disabled={!editable || !changed} onclick={reset}>
+			{t('visualEditor.reset')}
+		</Button>
 		{#if open && store.cv.locale === 'id'}
 			{#if ForeignTermsControls}<ForeignTermsControls {store} {onbeforechange} />
 			{:else if foreignFailed}<p role="alert">{t('foreignTerms.loadError')}</p>
-				<Button variant="secondary" onclick={() => void loadForeignTerms()}
-					>{t('wizard.retry')}</Button
-				>
+				<Button variant="secondary" onclick={() => void loadForeignTerms()}>
+					{t('wizard.retry')}
+				</Button>
 			{:else}<p role="status">{t('common.loading')}</p>{/if}
 		{/if}
 	</div>

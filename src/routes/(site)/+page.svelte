@@ -100,12 +100,14 @@
 				class="inline-action"
 				disabled={uploading}
 				aria-busy={uploading || undefined}
-				onclick={() => fileInput?.click()}>{t('landing.uploadInline')}</button
+				onclick={() => fileInput?.click()}
 			>
+				{t('landing.uploadInline')}
+			</button>
 			{t('landing.or')}
-			<a href={resolve('/(site)/cek-ats')} data-sveltekit-preload-code="viewport"
-				>{t('landing.atsInline')}</a
-			>.
+			<a href={resolve('/(site)/cek-ats')} data-sveltekit-preload-code="viewport">
+				{t('landing.atsInline')}
+			</a>.
 		</p>
 		<input
 			bind:this={fileInput}
@@ -125,12 +127,16 @@
 			<h2 id="gallery-title">{t('landing.galleryTitle')}</h2>
 			<p class="gallery-intro">{t('landing.galleryIntro')}</p>
 			<div class="kind-switch" role="group" aria-label={t('landing.kindLabel')}>
-				<button type="button" aria-pressed={kind === 'ats'} onclick={() => (kind = 'ats')}
-					>{t('landing.kindAts')}</button
+				<button type="button" aria-pressed={kind === 'ats'} onclick={() => (kind = 'ats')}>
+					{t('landing.kindAts')}
+				</button>
+				<button
+					type="button"
+					aria-pressed={kind === 'creative'}
+					onclick={() => (kind = 'creative')}
 				>
-				<button type="button" aria-pressed={kind === 'creative'} onclick={() => (kind = 'creative')}
-					>{t('landing.kindCreative')}</button
-				>
+					{t('landing.kindCreative')}
+				</button>
 			</div>
 			<p class="kind-note">
 				{t(kind === 'ats' ? 'landing.kindAtsNote' : 'landing.kindCreativeNote')}
@@ -149,10 +155,15 @@
 						<h3>{name}</h3>
 						<p>{t(`landing.tpl.${id}.description` as MessageKey)}</p>
 						<!-- /buat with a query (resolve() takes route paths only). -->
-						<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-						<a class="use" href="/buat?template={id}" aria-label="{t('landing.useTemplate')} {name}"
-							>{t('landing.useTemplate')}</a
+						<!-- eslint-disable svelte/no-navigation-without-resolve -->
+						<a
+							class="use"
+							href="/buat?template={id}"
+							aria-label="{t('landing.useTemplate')} {name}"
 						>
+							{t('landing.useTemplate')}
+						</a>
+						<!-- eslint-enable svelte/no-navigation-without-resolve -->
 					</li>
 				{/each}
 			</ul>
@@ -163,15 +174,15 @@
 	<div class="site-container closing-links">
 		<p class="privacy-line">
 			{t('landing.privacyCopy')}
-			<a href={resolve('/(site)/privasi')} data-sveltekit-preload-code="viewport"
-				>{t('landing.privacyLink')}</a
-			>
+			<a href={resolve('/(site)/privasi')} data-sveltekit-preload-code="viewport">
+				{t('landing.privacyLink')}
+			</a>
 		</p>
 		<p class="faq-line">
 			{t('landing.faqCopy')}
-			<a href={resolve('/(site)/faq')} data-sveltekit-preload-code="viewport"
-				>{t('landing.faqLink')}</a
-			>
+			<a href={resolve('/(site)/faq')} data-sveltekit-preload-code="viewport">
+				{t('landing.faqLink')}
+			</a>
 		</p>
 	</div>
 </main>

@@ -310,25 +310,27 @@
 {#snippet pointRow(point: ConcisePoint, index: number)}
 	<li data-testid="concise-point" data-point-key={point.key} data-level={point.level}>
 		<div class="point-meta">
-			<strong
-				>{pointLabel
+			<strong>
+				{pointLabel
 					? pointLabel(point, index)
 					: point.kind === 'summary'
 						? t('wizard.fields.summary')
-						: point.item || t('concisePanel.point', { number: index + 1 })}</strong
-			>
-			<span
-				>{t(`ats.concise.levels.${point.level}`)} · {t('concisePanel.pointScore', {
+						: point.item || t('concisePanel.point', { number: index + 1 })}
+			</strong>
+			<span>
+				{t(`ats.concise.levels.${point.level}`)} · {t('concisePanel.pointScore', {
 					score: point.score,
 					words: point.words
-				})}</span
-			>
+				})}
+			</span>
 		</div>
 		<p class="point-text">
 			{#each highlighted(point.text, point.fillers) as part, partIndex (partIndex)}{#if part.filler}<span
 						class="filler"
-						data-testid="concise-filler">{part.text}</span
-					>{:else}{part.text}{/if}{/each}
+						data-testid="concise-filler"
+					>
+						{part.text}
+					</span>{:else}{part.text}{/if}{/each}
 		</p>
 		{#if point.issues.length}
 			<ul class="reasons">
@@ -351,16 +353,20 @@
 				type="button"
 				class="text-action"
 				data-testid="concise-fix"
-				onclick={() => point.target && onfix?.(point.target)}>{t('concisePanel.fix')}</button
+				onclick={() => point.target && onfix?.(point.target)}
 			>
+				{t('concisePanel.fix')}
+			</button>
 		{/if}
 		{#if onpointfix}
 			<button
 				type="button"
 				class="text-action"
 				data-testid="concise-fix"
-				onclick={() => onpointfix?.(point)}>{t('concisePanel.fix')}</button
+				onclick={() => onpointfix?.(point)}
 			>
+				{t('concisePanel.fix')}
+			</button>
 		{/if}
 		{#if point.shorter && !dismissed.includes(point.key)}
 			<div class="shorter" data-testid="concise-shorter">
@@ -369,16 +375,19 @@
 				<div class="actions">
 					{#if onapply && (point.target || onpointfix)}<Button
 							variant="secondary"
-							onclick={() => apply(point)}>{t('concisePanel.apply')}</Button
-						>{/if}
-					<Button variant="ghost" disabled={copying !== undefined} onclick={() => void copy(point)}
-						>{t('concisePanel.copy')}</Button
-					>
+							onclick={() => apply(point)}
+						>
+							{t('concisePanel.apply')}
+						</Button>{/if}
+					<Button variant="ghost" disabled={copying !== undefined} onclick={() => void copy(point)}>
+						{t('concisePanel.copy')}
+					</Button>
 					{#if allowDismiss}<Button
 							variant="ghost"
 							onclick={() => (dismissed = [...dismissed, point.key])}
-							>{t('letterEditor.ignore')}</Button
-						>{/if}
+						>
+							{t('letterEditor.ignore')}
+						</Button>{/if}
 				</div>
 			</div>
 		{/if}
@@ -388,9 +397,9 @@
 <section class="concise-panel" data-testid="concise-panel" aria-labelledby={`${uid}-title`}>
 	<div class="heading">
 		<h3 id={`${uid}-title`}>{t('concisePanel.title')}</h3>
-		{#if current.score !== undefined}<span class="score" data-testid="concise-score"
-				>{current.score}/100</span
-			>{/if}
+		{#if current.score !== undefined}<span class="score" data-testid="concise-score">
+				{current.score}/100
+			</span>{/if}
 	</div>
 	<p class="hint">{t(current.ai ? 'concisePanel.aiChecked' : 'concisePanel.localChecked')}</p>
 	{#if current.score === undefined}
@@ -422,8 +431,9 @@
 			aria-busy={running || undefined}
 			aria-describedby={`${uid}-ai-hint`}
 			onclick={() => void ask()}
-			>{t(running ? 'concisePanel.ai.busy' : 'concisePanel.ai.request')}</button
 		>
+			{t(running ? 'concisePanel.ai.busy' : 'concisePanel.ai.request')}
+		</button>
 		<p class="hint" id={`${uid}-ai-hint`}>{t('concisePanel.ai.free')}</p>
 		{#if !canRun}<p class="hint">{t('concisePanel.ai.noText')}</p>{/if}
 		{#if aiSession.lite && !liteBlocked}
@@ -433,8 +443,9 @@
 		{/if}
 		{#if errorKey}<p class="error" role="alert">{t(errorKey)}</p>
 		{:else if exhausted || liteBlocked}<p class="hint">{t('concisePanel.ai.limit')}</p>{/if}
-		{#if !module && errorKey}<Button variant="ghost" onclick={prepare}>{t('atsPanel.retry')}</Button
-			>{/if}
+		{#if !module && errorKey}<Button variant="ghost" onclick={prepare}>
+				{t('atsPanel.retry')}
+			</Button>{/if}
 	</div>
 	{#if hasPlaceholder}<p class="hint">{t('aiAssist.placeholder')}</p>{/if}
 	{#if manualText !== undefined}
@@ -456,11 +467,9 @@
 			<ol data-testid="concise-ai-input">
 				{#each input.points as point, index (index)}
 					<li>
-						<label for={`${uid}-input-${index}`}
-							>{t(
-								point.kind === 'summary' ? 'wizard.fields.summary' : 'concisePanel.bullet'
-							)}</label
-						>
+						<label for={`${uid}-input-${index}`}>
+							{t(point.kind === 'summary' ? 'wizard.fields.summary' : 'concisePanel.bullet')}
+						</label>
 						<textarea
 							id={`${uid}-input-${index}`}
 							data-testid="concise-ai-input-point"
@@ -474,8 +483,9 @@
 		</div>
 		<p>{t('concisePanel.ai.free')}</p>
 		{#snippet footer()}
-			<Button variant="secondary" onclick={() => (consentOpen = false)}>{t('common.cancel')}</Button
-			>
+			<Button variant="secondary" onclick={() => (consentOpen = false)}>
+				{t('common.cancel')}
+			</Button>
 			<Button onclick={accept}>{t('concisePanel.ai.send')}</Button>
 		{/snippet}
 	</Dialog>

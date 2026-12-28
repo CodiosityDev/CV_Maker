@@ -209,16 +209,20 @@
 							onclick={(event) => {
 								event.currentTarget.closest('details')?.removeAttribute('open');
 								void move(index, -1);
-							}}>{t('wizard.bullets.moveUp')}</button
+							}}
 						>
+							{t('wizard.bullets.moveUp')}
+						</button>
 						<button
 							type="button"
 							disabled={index === items.length - 1}
 							onclick={(event) => {
 								event.currentTarget.closest('details')?.removeAttribute('open');
 								void move(index, 1);
-							}}>{t('wizard.bullets.moveDown')}</button
+							}}
 						>
+							{t('wizard.bullets.moveDown')}
+						</button>
 						<button
 							type="button"
 							class="menu-delete"
@@ -226,16 +230,20 @@
 							onclick={(event) => {
 								event.currentTarget.closest('details')?.removeAttribute('open');
 								void remove(index);
-							}}>{t('common.delete')}</button
+							}}
 						>
+							{t('common.delete')}
+						</button>
 					</div>
 				</details>
 				<button
 					type="button"
 					class="remove-point"
 					aria-label={t('wizard.bullets.remove', { number: index + 1 })}
-					onclick={() => void remove(index)}>×</button
+					onclick={() => void remove(index)}
 				>
+					×
+				</button>
 			</li>
 		{/each}
 	</ol>
@@ -245,8 +253,10 @@
 			id={`${id}-add`}
 			class="add-point"
 			disabled={full}
-			onclick={() => void add()}>{t('wizard.bullets.add')}</button
+			onclick={() => void add()}
 		>
+			{t('wizard.bullets.add')}
+		</button>
 		{#if full}<p class="limit">
 				{t('wizard.bullets.limit', { count: LIMITS.bulletsPerItem })}
 			</p>{/if}
@@ -260,8 +270,10 @@
 							type="button"
 							class="example-chip"
 							disabled={full}
-							onclick={() => void add(items.length, example)}>{example}</button
+							onclick={() => void add(items.length, example)}
 						>
+							{example}
+						</button>
 					</li>{/each}
 			</ul>
 		</details>

@@ -40,9 +40,9 @@
 >
 	{#if failed}<p role="alert">{t('incognito.actionError')}</p>{/if}
 	{#snippet footer()}
-		<Button variant="secondary" disabled={ending} onclick={() => (open = false)}
-			>{t('common.cancel')}</Button
-		>
+		<Button variant="secondary" disabled={ending} onclick={() => (open = false)}>
+			{t('common.cancel')}
+		</Button>
 		<Button loading={ending} onclick={end}>{t('incognito.endAction')}</Button>
 	{/snippet}
 </Dialog>

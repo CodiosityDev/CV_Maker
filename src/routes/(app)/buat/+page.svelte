@@ -150,12 +150,12 @@
 							<h3>{cv.title || t('wizard.untitled')}</h3>
 							<p>
 								{t('wizard.updatedAt')}
-								<time datetime={cv.updatedAt}
-									>{new Intl.DateTimeFormat(i18n.locale === 'id' ? 'id-ID' : 'en-GB', {
+								<time datetime={cv.updatedAt}>
+									{new Intl.DateTimeFormat(i18n.locale === 'id' ? 'id-ID' : 'en-GB', {
 										dateStyle: 'medium',
 										timeStyle: 'short'
-									}).format(Date.parse(cv.updatedAt))}</time
-								>
+									}).format(Date.parse(cv.updatedAt))}
+								</time>
 							</p>
 						</div>
 						<span class="resume-action">{t('wizard.resume')}<Icon size={18} /></span>
@@ -222,8 +222,9 @@
 	{:else if guidanceError}
 		<div class="notice error" role="alert">
 			<p>{t('wizard.loadError')}</p>
-			<Button variant="secondary" onclick={() => (guidanceAttempt += 1)}>{t('wizard.retry')}</Button
-			>
+			<Button variant="secondary" onclick={() => (guidanceAttempt += 1)}>
+				{t('wizard.retry')}
+			</Button>
 		</div>
 	{:else}
 		<p class="notice" role="status">{t('wizard.loading')}</p>

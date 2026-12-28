@@ -217,9 +217,9 @@
 							data-form-field={form(`skills.${group.key}`)}
 							data-form-section={form('skills')}
 						>
-							{#if group.label}<strong
-									><ForeignText text={`${group.label}:`} matcher={model.foreign} /></strong
-								>{/if}
+							{#if group.label}<strong>
+									<ForeignText text={`${group.label}:`} matcher={model.foreign} />
+								</strong>{/if}
 							{#if section.style === 'bullets'}
 								<ul>
 									{#each group.items as item, index (index)}<li>

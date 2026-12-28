@@ -43,16 +43,17 @@
 	<section class="faq-list" aria-labelledby="questions-title">
 		<h2 id="questions-title" class="sr-only">{t('faq.questionsTitle')}</h2>
 		{#each questions as question (question)}
-			<Accordion title={t(`faq.${question}Question`)}><p>{t(`faq.${question}Answer`)}</p></Accordion
-			>
+			<Accordion title={t(`faq.${question}Question`)}>
+				<p>{t(`faq.${question}Answer`)}</p>
+			</Accordion>
 		{/each}
 		<Accordion title={t('faq.makerQuestion')}>
 			<p>{t('faq.makerAnswer')}</p>
-			<a class="maker-link" href="https://codiosity.com" target="_blank" rel="noopener noreferrer"
-				>{t('faq.makerLink')} <span aria-hidden="true">↗</span><span class="sr-only">
-					{t('a11y.opensNewTab')}</span
-				></a
-			>
+			<a class="maker-link" href="https://codiosity.com" target="_blank" rel="noopener noreferrer">
+				{t('faq.makerLink')} <span aria-hidden="true">↗</span><span class="sr-only">
+					{t('a11y.opensNewTab')}
+				</span>
+			</a>
 		</Accordion>
 	</section>
 	<div class="ad-slot" bind:this={adSlot}></div>

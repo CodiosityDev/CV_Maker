@@ -125,17 +125,19 @@
 		stroke-width="1.75"
 		stroke-linecap="round"
 		stroke-linejoin="round"
-		aria-hidden="true"><path d={ICONS[name]} /></svg
+		aria-hidden="true"
 	>
+		<path d={ICONS[name]} />
+	</svg>
 {/snippet}
 
 <!-- Label + short hint; the hint is the item's description (aria-describedby), not its name. -->
 {#snippet body(name: IconName, label: string, hint: string, hintId: string)}
-	{@render icon(name)}<span class="text"
-		><span class="label">{label}</span><span class="hint" id={hintId} aria-hidden="true"
-			>{hint}</span
-		></span
-	>
+	{@render icon(name)}<span class="text">
+		<span class="label">{label}</span><span class="hint" id={hintId} aria-hidden="true">
+			{hint}
+		</span>
+	</span>
 {/snippet}
 
 <div class="nav-menu" bind:this={root}>
@@ -155,10 +157,9 @@
 			stroke="currentColor"
 			stroke-width="1.75"
 			aria-hidden="true"
-			>{#if open}<path d="M6 6l12 12M18 6 6 18" />{:else}<path
-					d="M4 6h16M4 12h16M4 18h16"
-				/>{/if}</svg
 		>
+			{#if open}<path d="M6 6l12 12M18 6 6 18" />{:else}<path d="M4 6h16M4 12h16M4 18h16" />{/if}
+		</svg>
 	</button>
 	<nav id={menuId} hidden={!open} aria-label={t('nav.label')}>
 		{#if account}
@@ -169,8 +170,9 @@
 					aria-current={current(resolve('/(app)/akun')) ? 'page' : undefined}
 					aria-describedby="{menuId}-account"
 					onclick={close}
-					>{@render body('user', t('nav.account'), t('nav.accountHint'), `${menuId}-account`)}</a
 				>
+					{@render body('user', t('nav.account'), t('nav.accountHint'), `${menuId}-account`)}
+				</a>
 			{:else}
 				<a
 					class="item narrow-only"
@@ -178,8 +180,9 @@
 					aria-current={current(resolve('/(app)/masuk')) ? 'page' : undefined}
 					aria-describedby="{menuId}-signin"
 					onclick={close}
-					>{@render body('user', t('nav.signIn'), t('nav.signInHint'), `${menuId}-signin`)}</a
 				>
+					{@render body('user', t('nav.signIn'), t('nav.signInHint'), `${menuId}-signin`)}
+				</a>
 			{/if}
 		{/if}
 
@@ -193,8 +196,9 @@
 						aria-current={current(item.href) ? 'page' : undefined}
 						aria-describedby="{menuId}-tool{index}"
 						onclick={close}
-						>{@render body(item.icon, item.label, item.hint, `${menuId}-tool${index}`)}</a
 					>
+						{@render body(item.icon, item.label, item.hint, `${menuId}-tool${index}`)}
+					</a>
 				</li>
 			{/each}
 			<li>
@@ -204,13 +208,9 @@
 					disabled={uploading}
 					aria-describedby="{menuId}-upload"
 					onclick={() => fileInput?.click()}
-					>{@render body(
-						'upload',
-						t('nav.upload'),
-						t('nav.uploadHint'),
-						`${menuId}-upload`
-					)}</button
 				>
+					{@render body('upload', t('nav.upload'), t('nav.uploadHint'), `${menuId}-upload`)}
+				</button>
 				<input
 					bind:this={fileInput}
 					class="file"
@@ -232,8 +232,10 @@
 						class="pill"
 						href={item.href}
 						aria-current={current(item.href) ? 'page' : undefined}
-						onclick={close}>{item.label}</a
+						onclick={close}
 					>
+						{item.label}
+					</a>
 				</li>
 			{/each}
 		</ul>
@@ -243,11 +245,11 @@
 				<li>
 					<!-- External sites (fixed list above), not app routes. -->
 					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-					<a href={link.href} target="_blank" rel="noopener noreferrer" onclick={close}
-						>{link.label}<span aria-hidden="true">↗</span><span class="sr-only">
-							{t('a11y.opensNewTab')}</span
-						></a
-					>
+					<a href={link.href} target="_blank" rel="noopener noreferrer" onclick={close}>
+						{link.label}<span aria-hidden="true">↗</span><span class="sr-only">
+							{t('a11y.opensNewTab')}
+						</span>
+					</a>
 				</li>
 			{/each}
 		</ul>

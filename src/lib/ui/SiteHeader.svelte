@@ -13,9 +13,9 @@
 
 <header class="site-header" data-sveltekit-preload-code="viewport">
 	<div class="site-container header-inner">
-		<a class="brand" href={resolve('/(site)')} aria-label={t('nav.home')}
-			><Logo size={28} /><span class="brand-name">{t('app.name')}</span></a
-		>
+		<a class="brand" href={resolve('/(site)')} aria-label={t('nav.home')}>
+			<Logo size={28} /><span class="brand-name">{t('app.name')}</span>
+		</a>
 		<LanguageSwitcher />
 		<ThemeToggle />
 		<NavMenu />

@@ -46,8 +46,10 @@
 					onclick={() => {
 						item.action?.run();
 						toast.dismiss(item.id);
-					}}>{t(item.action.labelKey)}</button
+					}}
 				>
+					{t(item.action.labelKey)}
+				</button>
 			{/if}
 			<button
 				type="button"
@@ -60,8 +62,10 @@
 					fill="none"
 					stroke="currentColor"
 					stroke-width="1.75"
-					aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg
+					aria-hidden="true"
 				>
+					<path d="m6 6 12 12M18 6 6 18" />
+				</svg>
 			</button>
 		</div>
 	{/each}

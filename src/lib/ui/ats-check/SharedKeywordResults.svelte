@@ -80,11 +80,13 @@
 									data-known={keyword.known}
 									aria-label={t('atsPanel.addKeyword', { term: keyword.term })}
 									disabled={!canAdd(keyword.term)}
-									onclick={() => onadd?.(keyword.term)}>{keyword.term}</button
+									onclick={() => onadd?.(keyword.term)}
 								>
-							{:else}<span class="keyword-chip missing" data-known={keyword.known}
-									>{keyword.term}</span
-								>{/if}
+									{keyword.term}
+								</button>
+							{:else}<span class="keyword-chip missing" data-known={keyword.known}>
+									{keyword.term}
+								</span>{/if}
 						</li>
 					{/each}
 				</ul>

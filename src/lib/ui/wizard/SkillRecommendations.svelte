@@ -57,9 +57,9 @@
 		</h2>
 		{#if !hasTarget}
 			<p>{t('wizard.recommendations.emptyTarget')}</p>
-			{#if onTarget}<button type="button" class="target-action" onclick={onTarget}
-					>{t('wizard.recommendations.targetAction')}</button
-				>{/if}
+			{#if onTarget}<button type="button" class="target-action" onclick={onTarget}>
+					{t('wizard.recommendations.targetAction')}
+				</button>{/if}
 		{/if}
 		{#each visibleGroups as group (group)}
 			<div class="recommendation-group" data-group={group}>
@@ -71,8 +71,10 @@
 								type="button"
 								class="skill-chip"
 								disabled={store.cv.skills[group].length >= LIMITS.skillsPerGroup}
-								onclick={() => void add(group, skill)}>{skill}</button
+								onclick={() => void add(group, skill)}
 							>
+								{skill}
+							</button>
 						</li>
 					{/each}
 				</ul>

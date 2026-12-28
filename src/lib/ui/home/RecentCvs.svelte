@@ -134,9 +134,9 @@
 {#if hidden}
 	<div class="site-container hidden-note" role="status">
 		<p>{t('homeRecent.hidden')}</p>
-		<button type="button" class="text-button" bind:this={showButton} onclick={show}
-			>{t('homeRecent.show')}</button
-		>
+		<button type="button" class="text-button" bind:this={showButton} onclick={show}>
+			{t('homeRecent.show')}
+		</button>
 	</div>
 {:else if items.length}
 	<section class="recent" aria-labelledby="recent-title" data-testid="home-recent">
@@ -148,9 +148,9 @@
 			<ul class="grid">
 				<li class="card">
 					<div class="paper blank" aria-hidden="true">
-						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
-							><path d="M12 5v14M5 12h14" /></svg
-						>
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+							<path d="M12 5v14M5 12h14" />
+						</svg>
 					</div>
 					<a class="card-link" href={resolve('/(app)/buat')}>{t('homeRecent.newCv')}</a>
 				</li>
@@ -186,10 +186,11 @@
 								stroke-linecap="round"
 								stroke-linejoin="round"
 								aria-hidden="true"
-								><path
-									d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"
-								/></svg
 							>
+								<path
+									d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"
+								/>
+							</svg>
 						</button>
 						{#if confirming === meta.id}
 							<div class="confirm" role="group" aria-label={t('homeRecent.confirm')}>
@@ -198,23 +199,27 @@
 									type="button"
 									class="confirm-delete"
 									disabled={deleting}
-									onclick={() => remove(meta.id)}>{t('homeRecent.confirmDelete')}</button
+									onclick={() => remove(meta.id)}
 								>
+									{t('homeRecent.confirmDelete')}
+								</button>
 								<button
 									type="button"
 									class="confirm-cancel"
 									id="cancel-{meta.id}"
 									disabled={deleting}
-									onclick={() => cancelDelete(meta.id)}>{t('homeRecent.cancel')}</button
+									onclick={() => cancelDelete(meta.id)}
 								>
+									{t('homeRecent.cancel')}
+								</button>
 							</div>
 						{/if}
 					</li>
 				{/each}
 			</ul>
-			<button type="button" class="text-button hide-button" onclick={hide}
-				>{t('homeRecent.hide')}</button
-			>
+			<button type="button" class="text-button hide-button" onclick={hide}>
+				{t('homeRecent.hide')}
+			</button>
 		</div>
 	</section>
 {/if}

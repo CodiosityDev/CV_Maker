@@ -246,8 +246,10 @@
 		]
 			.filter(Boolean)
 			.join(' ')}
-		onclick={() => void ask()}>{t(running ? 'atsCheck.ai.busy' : 'atsCheck.ai.request')}</button
+		onclick={() => void ask()}
 	>
+		{t(running ? 'atsCheck.ai.busy' : 'atsCheck.ai.request')}
+	</button>
 	{#if module && !canRun}<p class="hint" id={`${uid}-hint`}>{t('atsCheck.ai.noText')}</p>
 	{:else if !aiSession.quota}<p class="hint" id={`${uid}-hint`}>
 			{t('atsCheck.ai.quotaUnknown')}
@@ -262,9 +264,9 @@
 		onreward={reward}
 	>
 		{#if errorKey}<p class="error" role="alert">
-				{t(errorKey)}{#if !module}<Button variant="ghost" onclick={prepare}
-						>{t('atsCheck.ai.retry')}</Button
-					>{/if}
+				{t(errorKey)}{#if !module}<Button variant="ghost" onclick={prepare}>
+						{t('atsCheck.ai.retry')}
+					</Button>{/if}
 			</p>{/if}
 	</AiQuota>
 	{#if result}<section
@@ -305,8 +307,10 @@
 							<Button
 								variant="secondary"
 								disabled={copying !== undefined}
-								onclick={() => void copyText(rewrite.after, index)}>{t('atsCheck.ai.copy')}</Button
+								onclick={() => void copyText(rewrite.after, index)}
 							>
+								{t('atsCheck.ai.copy')}
+							</Button>
 						</div>{/each}
 				</div>{/if}
 			{#if manualText !== undefined}<div class="manual-copy">
@@ -340,9 +344,9 @@
 			<pre data-testid="ai-review-input">{input.cvText}</pre>
 		</div>
 		<p>{t('aiAssist.freeQuota')}</p>
-		{#snippet footer()}<Button variant="secondary" onclick={() => (consentOpen = false)}
-				>{t('common.cancel')}</Button
-			><Button onclick={accept}>{t('atsCheck.ai.send')}</Button>{/snippet}
+		{#snippet footer()}<Button variant="secondary" onclick={() => (consentOpen = false)}>
+				{t('common.cancel')}
+			</Button><Button onclick={accept}>{t('atsCheck.ai.send')}</Button>{/snippet}
 	</Dialog>
 {/if}
 

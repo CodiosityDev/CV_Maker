@@ -5,8 +5,9 @@
 	const parts = $derived(foreignParts(text, matcher));
 </script>
 
-{#each parts as part, index (index)}{#if part.italic}<em>{part.text}</em
-		>{:else}{part.text}{/if}{/each}
+{#each parts as part, index (index)}{#if part.italic}<em>
+			{part.text}
+		</em>{:else}{part.text}{/if}{/each}
 
 <style>
 	em {

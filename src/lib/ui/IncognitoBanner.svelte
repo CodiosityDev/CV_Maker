@@ -30,8 +30,10 @@
 					onclick={(event) => {
 						if (event.currentTarget instanceof HTMLElement) event.currentTarget.focus();
 						endOpen = true;
-					}}>{t('incognito.endAction')}</Button
+					}}
 				>
+					{t('incognito.endAction')}
+				</Button>
 			</div>
 			{#if expiry}<p class="expiry" role="status">
 					{t('incognito.expires', { time: expiryTime })}

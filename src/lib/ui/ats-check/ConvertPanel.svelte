@@ -502,13 +502,17 @@
 				class="ai-action"
 				aria-disabled={stage !== 'idle' || !canUseAi || exhausted || expired || writing}
 				aria-describedby={`${uid}-quota${aiModule && !canUseAi ? ` ${uid}-no-text` : ''}`}
-				onclick={() => void askAi()}>{t('convertAts.ai')}</button
+				onclick={() => void askAi()}
 			>
+				{t('convertAts.ai')}
+			</button>
 			<Button
 				variant="secondary"
 				disabled={stage !== 'idle' || expired || writing}
-				onclick={() => void startLocal()}>{t('convertAts.local')}</Button
+				onclick={() => void startLocal()}
 			>
+				{t('convertAts.local')}
+			</Button>
 		</div>
 		<p class="hint">{t('convertAts.localHint')}</p>
 		{#if aiLoadFailed}<p class="error" role="alert">
@@ -565,8 +569,9 @@
 		>
 			<pre data-testid="convert-consent-input">{consentInput.cvText}</pre>
 		</div>
-		{#snippet footer()}<Button variant="secondary" onclick={cancel}>{t('common.cancel')}</Button
-			><Button onclick={accept}>{t('atsCheck.ai.send')}</Button>{/snippet}
+		{#snippet footer()}<Button variant="secondary" onclick={cancel}>
+				{t('common.cancel')}
+			</Button><Button onclick={accept}>{t('atsCheck.ai.send')}</Button>{/snippet}
 	</Dialog>
 {/if}
 

@@ -2,9 +2,9 @@
 	let { text }: { text: string } = $props();
 </script>
 
-{#each text.split(/(\[isi angka\]|\[add number\])/gi) as part, index (index)}{#if /^\[(?:isi angka|add number)\]$/i.test(part)}<mark
-			>{part}</mark
-		>{:else}{part}{/if}{/each}
+{#each text.split(/(\[isi angka\]|\[add number\])/gi) as part, index (index)}{#if /^\[(?:isi angka|add number)\]$/i.test(part)}<mark>
+			{part}
+		</mark>{:else}{part}{/if}{/each}
 
 <style>
 	mark {

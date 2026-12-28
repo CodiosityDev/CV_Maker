@@ -228,8 +228,10 @@
 				size="sm"
 				loading={activeCopy?.status === 'copying'}
 				disabled={saving}
-				onclick={() => void copyUnplaced()}>{t('convertAts.review.copy')}</Button
+				onclick={() => void copyUnplaced()}
 			>
+				{t('convertAts.review.copy')}
+			</Button>
 			<p class="hint" role="status">
 				{activeCopy?.status === 'copied' ? t('convertAts.review.copied') : ''}
 			</p>
@@ -251,9 +253,9 @@
 	{#if error}<p class="error" role="alert">{error}</p>{/if}
 	<div class="actions">
 		<Button onclick={onsave} loading={saving}>{saveLabel ?? t('convertAts.review.save')}</Button>
-		<Button variant="secondary" onclick={oncancel} disabled={saving}
-			>{t('convertAts.review.cancel')}</Button
-		>
+		<Button variant="secondary" onclick={oncancel} disabled={saving}>
+			{t('convertAts.review.cancel')}
+		</Button>
 	</div>
 </section>
 

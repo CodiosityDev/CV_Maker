@@ -66,5 +66,7 @@
 		variant="ghost"
 		disabled={!deferLoad || loading || !available}
 		loading={deferLoad && loading}
-		onclick={() => void load(true)}>{label}</Button
-	>{/if}
+		onclick={() => void load(true)}
+	>
+		{label}
+	</Button>{/if}

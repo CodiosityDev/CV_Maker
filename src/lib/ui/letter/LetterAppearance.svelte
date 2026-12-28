@@ -21,31 +21,32 @@
 	<legend>{t('letterEditor.font')}</legend>
 	<div class="font-options">
 		{#each LETTER_STYLE_OPTIONS.font as font (font)}
-			<label style:font-family={letterFontFamily(font)}
-				><input
+			<label style:font-family={letterFontFamily(font)}>
+				<input
 					type="radio"
 					name="letter-font"
 					value={font}
 					checked={style.font === font}
 					onchange={() => onchange({ font })}
-				/>{t(`letter.fonts.${font}`)}</label
-			>
+				/>{t(`letter.fonts.${font}`)}
+			</label>
 		{/each}
 	</div>
 </fieldset>
 <div class="style-fields">
-	<label for="letter-size"
-		>{t('letterEditor.fontSize')}<select
+	<label for="letter-size">
+		{t('letterEditor.fontSize')}<select
 			id="letter-size"
 			value={style.size}
 			onchange={(event) => onchange({ size: event.currentTarget.value === '11' ? 11 : 12 })}
-			>{#each LETTER_STYLE_OPTIONS.size as size (size)}<option value={size}
-					>{t('letterEditor.fontSizeOption', { size })}</option
-				>{/each}</select
-		></label
-	>
-	<label for="letter-line-height"
-		>{t('letterEditor.lineHeight')}<select
+		>
+			{#each LETTER_STYLE_OPTIONS.size as size (size)}<option value={size}>
+					{t('letterEditor.fontSizeOption', { size })}
+				</option>{/each}
+		</select>
+	</label>
+	<label for="letter-line-height">
+		{t('letterEditor.lineHeight')}<select
 			id="letter-line-height"
 			value={style.lineHeight}
 			onchange={(event) =>
@@ -53,28 +54,32 @@
 					lineHeight:
 						event.currentTarget.value === '1' ? 1 : event.currentTarget.value === '1.5' ? 1.5 : 1.15
 				})}
-			>{#each LETTER_STYLE_OPTIONS.lineHeight as height (height)}<option value={height}
-					>{height}</option
-				>{/each}</select
-		></label
-	>
-	<label for="letter-align"
-		>{t('letterEditor.align')}<select
+		>
+			{#each LETTER_STYLE_OPTIONS.lineHeight as height (height)}<option value={height}>
+					{height}
+				</option>{/each}
+		</select>
+	</label>
+	<label for="letter-align">
+		{t('letterEditor.align')}<select
 			id="letter-align"
 			value={style.align}
 			onchange={(event) =>
 				onchange({ align: event.currentTarget.value === 'justify' ? 'justify' : 'left' })}
-			>{#each LETTER_STYLE_OPTIONS.align as align (align)}<option value={align}
-					>{t(`letter.aligns.${align}`)}</option
-				>{/each}</select
-		></label
-	>
+		>
+			{#each LETTER_STYLE_OPTIONS.align as align (align)}<option value={align}>
+					{t(`letter.aligns.${align}`)}
+				</option>{/each}
+		</select>
+	</label>
 </div>
 <Button
 	variant="ghost"
 	id="letter-reset-style"
-	onclick={() => onchange({ ...DEFAULT_LETTER_STYLE })}>{t('letterEditor.resetStyle')}</Button
+	onclick={() => onchange({ ...DEFAULT_LETTER_STYLE })}
 >
+	{t('letterEditor.resetStyle')}
+</Button>
 
 <style>
 	fieldset {

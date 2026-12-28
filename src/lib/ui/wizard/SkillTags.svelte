@@ -62,8 +62,10 @@
 		<Button
 			variant="secondary"
 			disabled={!draft.trim() || items.length >= LIMITS.skillsPerGroup}
-			onclick={() => add()}>{t('wizard.addSkill')}</Button
+			onclick={() => add()}
 		>
+			{t('wizard.addSkill')}
+		</Button>
 	</div>
 	{#if items.length}
 		<ul>
@@ -72,8 +74,10 @@
 					<span>{skill}</span><button
 						type="button"
 						aria-label={t('wizard.removeSkill', { skill })}
-						onclick={() => remove(index)}>×</button
+						onclick={() => remove(index)}
 					>
+						×
+					</button>
 				</li>
 			{/each}
 		</ul>

@@ -140,9 +140,9 @@
 		<div class="toolbar">
 			<h2>{t('adminPanel.reportsTitle')}</h2>
 			<div class="row">
-				<Button variant="secondary" size="sm" onclick={() => void load()}
-					>{t('adminPanel.refresh')}</Button
-				>
+				<Button variant="secondary" size="sm" onclick={() => void load()}>
+					{t('adminPanel.refresh')}
+				</Button>
 				<Button variant="ghost" size="sm" onclick={logout}>{t('adminPanel.logout')}</Button>
 			</div>
 		</div>
@@ -154,12 +154,12 @@
 					<li class="report" class:blocked={report.blocked}>
 						<div class="head">
 							<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- absolute link to the shared page -->
-							<a href={`/u/${report.slug}`} target="_blank" rel="noopener noreferrer"
-								>/u/{report.slug}</a
-							>
-							<span class="badge"
-								>{t(report.blocked ? 'adminPanel.statusBlocked' : 'adminPanel.statusActive')}</span
-							>
+							<a href={`/u/${report.slug}`} target="_blank" rel="noopener noreferrer">
+								/u/{report.slug}
+							</a>
+							<span class="badge">
+								{t(report.blocked ? 'adminPanel.statusBlocked' : 'adminPanel.statusActive')}
+							</span>
 						</div>
 						<p class="muted">
 							{t('adminPanel.total', { count: report.total })} ·
@@ -176,9 +176,9 @@
 								{t('adminPanel.owner', { email: report.ownerEmail })}
 							</p>{/if}
 						<div class="row">
-							<Button variant="secondary" size="sm" onclick={() => togglePreview(report)}
-								>{t(previewId === report.shareId ? 'adminPanel.hide' : 'adminPanel.view')}</Button
-							>
+							<Button variant="secondary" size="sm" onclick={() => togglePreview(report)}>
+								{t(previewId === report.shareId ? 'adminPanel.hide' : 'adminPanel.view')}
+							</Button>
 							<Button
 								size="sm"
 								variant={report.blocked ? 'secondary' : 'danger'}
@@ -189,8 +189,10 @@
 										`block-${report.shareId}`,
 										() => adminClient.block(report.shareId, !report.blocked),
 										report.blocked ? 'adminPanel.unblocked' : 'adminPanel.blocked'
-									)}>{t(report.blocked ? 'adminPanel.unblock' : 'adminPanel.block')}</Button
+									)}
 							>
+								{t(report.blocked ? 'adminPanel.unblock' : 'adminPanel.block')}
+							</Button>
 							<Button
 								variant="ghost"
 								size="sm"
@@ -200,14 +202,18 @@
 										`dismiss-${report.shareId}`,
 										() => adminClient.dismiss(report.shareId),
 										'adminPanel.dismissed'
-									)}>{t('adminPanel.dismiss')}</Button
+									)}
 							>
+								{t('adminPanel.dismiss')}
+							</Button>
 							<Button
 								variant="ghost"
 								size="sm"
 								disabled={Boolean(working)}
-								onclick={() => (confirmRemove = report.shareId)}>{t('adminPanel.remove')}</Button
+								onclick={() => (confirmRemove = report.shareId)}
 							>
+								{t('adminPanel.remove')}
+							</Button>
 						</div>
 						{#if confirmRemove === report.shareId}
 							<div class="confirm" role="alert">
@@ -222,11 +228,13 @@
 												`remove-${report.shareId}`,
 												() => adminClient.remove(report.shareId),
 												'adminPanel.removed'
-											)}>{t('adminPanel.remove')}</Button
+											)}
 									>
-									<Button variant="ghost" size="sm" onclick={() => (confirmRemove = undefined)}
-										>{t('common.cancel')}</Button
-									>
+										{t('adminPanel.remove')}
+									</Button>
+									<Button variant="ghost" size="sm" onclick={() => (confirmRemove = undefined)}>
+										{t('common.cancel')}
+									</Button>
 								</div>
 							</div>
 						{/if}

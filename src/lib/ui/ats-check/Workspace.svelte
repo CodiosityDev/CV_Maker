@@ -471,8 +471,10 @@
 		tabindex={tab === 'file' ? 0 : -1}
 		bind:this={uploadTab}
 		onkeydown={tabKey}
-		onclick={() => selectTab('file')}>{t('atsCheck.uploadTab')}</button
+		onclick={() => selectTab('file')}
 	>
+		{t('atsCheck.uploadTab')}
+	</button>
 	{#if cvs.length}<button
 			type="button"
 			role="tab"
@@ -482,8 +484,10 @@
 			tabindex={tab === 'cv' ? 0 : -1}
 			bind:this={cvTab}
 			onkeydown={tabKey}
-			onclick={() => selectTab('cv')}>{t('atsCheck.savedTab')}</button
-		>{/if}
+			onclick={() => selectTab('cv')}
+		>
+			{t('atsCheck.savedTab')}
+		</button>{/if}
 	<button
 		type="button"
 		role="tab"
@@ -493,8 +497,10 @@
 		tabindex={tab === 'paste' ? 0 : -1}
 		bind:this={pasteTab}
 		onkeydown={tabKey}
-		onclick={() => selectTab('paste')}>{t('conciseWorkspace.pasteTab')}</button
+		onclick={() => selectTab('paste')}
 	>
+		{t('conciseWorkspace.pasteTab')}
+	</button>
 </div>
 
 {#if tab === 'file'}
@@ -555,9 +561,9 @@
 				}
 			}
 		/>
-		<Button id="scan-paste-submit" disabled={busy} onclick={() => void checkPasted()}
-			>{t('conciseWorkspace.checkPaste')}</Button
-		>
+		<Button id="scan-paste-submit" disabled={busy} onclick={() => void checkPasted()}>
+			{t('conciseWorkspace.checkPaste')}
+		</Button>
 	</div>
 {:else}
 	<div role="tabpanel" id={`${uid}-cv-panel`} aria-labelledby={`${uid}-cv-tab`}>
@@ -568,10 +574,11 @@
 						type="button"
 						aria-pressed={selectedId === item.id}
 						onclick={() => void chooseCv(item.id)}
-						><strong>{item.title || t('atsCheck.untitled')}</strong><span
-							>{t('atsCheck.modified', { date: editedAt(item.updatedAt) })}</span
-						></button
 					>
+						<strong>{item.title || t('atsCheck.untitled')}</strong><span>
+							{t('atsCheck.modified', { date: editedAt(item.updatedAt) })}
+						</span>
+					</button>
 				</li>{/each}
 		</ul>
 	</div>

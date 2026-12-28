@@ -118,9 +118,9 @@
 				<article>
 					<h2>{example.label}</h2>
 					<p>{example.text}</p>
-					<Button variant="secondary" onclick={() => useSummary(example.text)}
-						>{t('wizard.useSummary')}</Button
-					>
+					<Button variant="secondary" onclick={() => useSummary(example.text)}>
+						{t('wizard.useSummary')}
+					</Button>
 				</article>
 			{/each}
 		</div>
@@ -132,9 +132,9 @@
 						<article>
 							<h2>{example.label}</h2>
 							<p>{example.text}</p>
-							<Button variant="secondary" onclick={() => useSummary(example.text)}
-								>{t('wizard.useSummary')}</Button
-							>
+							<Button variant="secondary" onclick={() => useSummary(example.text)}>
+								{t('wizard.useSummary')}
+							</Button>
 						</article>
 					{/each}
 				</div>
@@ -149,8 +149,9 @@
 		description={t('wizard.replaceDescription')}
 	>
 		{#snippet footer()}
-			<Button variant="secondary" onclick={() => (replaceOpen = false)}>{t('common.cancel')}</Button
-			>
+			<Button variant="secondary" onclick={() => (replaceOpen = false)}>
+				{t('common.cancel')}
+			</Button>
 			<Button onclick={applySummary}>{t('wizard.replace')}</Button>
 		{/snippet}
 	</Dialog>

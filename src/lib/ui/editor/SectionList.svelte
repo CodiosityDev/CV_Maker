@@ -247,8 +247,10 @@
 								fill="none"
 								stroke="currentColor"
 								stroke-width="1.75"
-								aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg
+								aria-hidden="true"
 							>
+								<path d="m6 9 6 6 6-6" />
+							</svg>
 						</button>
 					</h2>
 					<div class="section-meta">
@@ -262,28 +264,34 @@
 							aria-label={t('editor.sections.up', { title: section.title })}
 							aria-disabled={!section.canMoveUp}
 							onclick={() => move(section, -1)}
-							><svg
+						>
+							<svg
 								viewBox="0 0 24 24"
 								fill="none"
 								stroke="currentColor"
 								stroke-width="1.75"
-								aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6" /></svg
-							></button
-						>
+								aria-hidden="true"
+							>
+								<path d="M12 19V5m-6 6 6-6 6 6" />
+							</svg>
+						</button>
 						<button
 							type="button"
 							id={`${rowId(section.key)}-down`}
 							aria-label={t('editor.sections.down', { title: section.title })}
 							aria-disabled={!section.canMoveDown}
 							onclick={() => move(section, 1)}
-							><svg
+						>
+							<svg
 								viewBox="0 0 24 24"
 								fill="none"
 								stroke="currentColor"
 								stroke-width="1.75"
-								aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6" /></svg
-							></button
-						>
+								aria-hidden="true"
+							>
+								<path d="M12 5v14m-6-6 6 6 6-6" />
+							</svg>
+						</button>
 						<button
 							type="button"
 							class="drag-handle"
@@ -294,8 +302,9 @@
 							onpointerup={finishDrag}
 							onpointercancel={(event) => finishDrag(event, true)}
 							onlostpointercapture={(event) => finishDrag(event, true)}
-							><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"
-								><circle cx="9" cy="6" r="1.4" /><circle cx="15" cy="6" r="1.4" /><circle
+						>
+							<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+								<circle cx="9" cy="6" r="1.4" /><circle cx="15" cy="6" r="1.4" /><circle
 									cx="9"
 									cy="12"
 									r="1.4"
@@ -303,15 +312,15 @@
 									cx="15"
 									cy="18"
 									r="1.4"
-								/></svg
-							></button
-						>
+								/>
+							</svg>
+						</button>
 						<details id={`${rowId(section.key)}-menu`} class="section-menu" use:dismissMenu>
 							<summary aria-label={t('editor.sections.more', { title: section.title })}>⋯</summary>
 							<div class="menu-actions">
-								<button type="button" onclick={() => beginRename(section)}
-									>{t('editor.sections.rename')}</button
-								>
+								<button type="button" onclick={() => beginRename(section)}>
+									{t('editor.sections.rename')}
+								</button>
 								<Toggle
 									label={t('editor.sections.showOnCv')}
 									bind:checked={
@@ -326,8 +335,10 @@
 											closeMenu(section.key, true);
 											deleteKey = section.key;
 											deleteOpen = true;
-										}}>{t('editor.sections.delete')}</button
-									>{/if}
+										}}
+									>
+										{t('editor.sections.delete')}
+									</button>{/if}
 							</div>
 						</details>
 					</div>
@@ -351,8 +362,10 @@
 		onclick={() => {
 			addedTitle = '';
 			addOpen = true;
-		}}>{t('editor.sections.add')}</Button
+		}}
 	>
+		{t('editor.sections.add')}
+	</Button>
 	{#if !canAdd}<p class="limit">
 			{t('editor.sections.limit', { count: LIMITS.customSections })}
 		</p>{/if}
@@ -376,9 +389,11 @@
 					: undefined}
 			/>
 			<div class="dialog-actions">
-				<Button variant="ghost" onclick={() => (renameOpen = false)}>{t('common.cancel')}</Button
-				><Button type="submit" disabled={renamed.custom && !title.trim()}>{t('common.save')}</Button
-				>
+				<Button variant="ghost" onclick={() => (renameOpen = false)}>
+					{t('common.cancel')}
+				</Button><Button type="submit" disabled={renamed.custom && !title.trim()}>
+					{t('common.save')}
+				</Button>
 			</div>
 		</form>
 	</Dialog>
@@ -393,9 +408,11 @@
 			count: deleted.count
 		})}
 	>
-		{#snippet footer()}<Button variant="ghost" onclick={() => (deleteOpen = false)}
-				>{t('common.cancel')}</Button
-			><Button variant="danger" onclick={deleteSection}>{t('common.delete')}</Button>{/snippet}
+		{#snippet footer()}<Button variant="ghost" onclick={() => (deleteOpen = false)}>
+				{t('common.cancel')}
+			</Button><Button variant="danger" onclick={deleteSection}>
+				{t('common.delete')}
+			</Button>{/snippet}
 	</Dialog>
 {/if}
 
@@ -412,8 +429,11 @@
 				required
 			/>
 			<div class="dialog-actions">
-				<Button variant="ghost" onclick={() => (addOpen = false)}>{t('common.cancel')}</Button
-				><Button type="submit" disabled={!addedTitle.trim() || !canAdd}>{t('common.add')}</Button>
+				<Button variant="ghost" onclick={() => (addOpen = false)}>
+					{t('common.cancel')}
+				</Button><Button type="submit" disabled={!addedTitle.trim() || !canAdd}>
+					{t('common.add')}
+				</Button>
 			</div>
 		</form>
 	</Dialog>

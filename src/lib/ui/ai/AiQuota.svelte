@@ -32,9 +32,9 @@
 	</p>{/if}
 {@render children?.()}
 {#if exhausted && aiSession.quota?.rewards?.remaining}<div class="reward">
-		<Button variant="secondary" disabled={rewarding || disabled} onclick={onreward}
-			>{t('aiAssist.reward', { count: aiSession.quota.rewards.remaining })}</Button
-		>
+		<Button variant="secondary" disabled={rewarding || disabled} onclick={onreward}>
+			{t('aiAssist.reward', { count: aiSession.quota.rewards.remaining })}
+		</Button>
 		<p class="hint">{t('aiAssist.rewardHint')}</p>
 	</div>{/if}
 

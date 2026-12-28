@@ -38,11 +38,11 @@
 </script>
 
 <div class={`field ${className}`}>
-	<label for={id}
-		>{label}{#if required}<span class="required" aria-hidden="true"> *</span><span class="sr-only">
-				{t('ui.required')}</span
-			>{/if}</label
-	>
+	<label for={id}>
+		{label}{#if required}<span class="required" aria-hidden="true"> *</span><span class="sr-only">
+				{t('ui.required')}
+			</span>{/if}
+	</label>
 	<input
 		{...rest}
 		{id}
