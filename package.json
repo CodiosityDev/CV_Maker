@@ -55,12 +55,12 @@
 		"vitest": "^5.1.0"
 	},
 	"dependencies": {
-		"@fontsource-variable/plus-jakarta-sans": "^5.3.1",
+		"@fontsource-variable/plus-jakarta-sans": "^6.0.1",
 		"docx": "^9.21.0",
 		"fflate": "0.8.4",
 		"idb": "^8.0.4",
 		"mysql2": "^3.27.0",
-		"nodemailer": "11.1.0",
+		"nodemailer": "11.4.1",
 		"pdfjs-dist": "6.5.438",
 		"valibot": "^1.6.0"
 	}
